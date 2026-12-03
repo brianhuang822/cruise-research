@@ -114,6 +114,15 @@ class PricingTests(unittest.TestCase):
         r = pricing.all_in(row, line, [], [], {"nights": 7, "drinks": "alcohol", "wifi": True, "dinners": 1})
         self.assertEqual(r["all_in"], 283.57)
 
+    def test_required_fees_added_and_never_covered(self):
+        line, benefits, bundles, rows, _ = fixture()
+        inputs = {"nights": 7, "drinks": "alcohol", "wifi": True, "dinners": 1}
+        plain = pricing.all_in(rows[0], line, bundles, benefits, inputs)
+        fee = pricing.all_in({**rows[0], "fees_pppd": 15}, line, bundles, benefits, inputs)
+        self.assertEqual(fee["all_in"], round(plain["all_in"] + 15, 2))
+        self.assertEqual(fee["parts"]["fees"], 15)
+        self.assertNotIn("fees", plain["parts"])
+
     def test_shareholder_credit(self):
         line, benefits, bundles, rows, _ = fixture()
         r = pricing.all_in(rows[1], line, bundles, benefits, {"nights": 7, "tickers": ["RCL"], "drinks": "none"})
@@ -164,7 +173,9 @@ class PricingTests(unittest.TestCase):
         line, benefits, bundles, rows, grid = fixture()
         # The same cases against a line that publishes no soft-drink or Wi-Fi price, so typical prices apply (D64).
         typical = {**line, "soft_pkg_pppd": None, "soft_pkg_pppd_est": 22.2, "wifi_pppd": None, "wifi_pppd_est": 20}
-        cases = [{"row": r, "inputs": g, "line": ln} for ln in (line, typical) for r in rows for g in grid]
+        # And a row with a required fee such as a fuel supplement (D81).
+        with_fee = [*rows, {**rows[0], "fees_pppd": 15}]
+        cases = [{"row": r, "inputs": g, "line": ln} for ln in (line, typical) for r in with_fee for g in grid]
         js = (
             "import { allIn } from './docs/pricing.js';"
             "import fs from 'fs';"

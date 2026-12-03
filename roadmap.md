@@ -98,6 +98,9 @@ A public static site that compares **ship × cabin tier** combinations by hard, 
 | D76 | Every cruise line | Quiz results list all lines by % (best ship), ruled-out lines with reason; open a line for per-axis differences; tick two to compare |
 | D77 | Quiz scores, never filters | Each missed answer −15 (budget −5…−40 by how far over); unknown capped at −15; reasons on every card and line; Simple/Detailed keep filters |
 | D78 | Line kinds | "Which kinds of cruise line appeal to you?"; unpicked kinds −15; options list every line |
+| D79 | Wider sources | Third-party ship pages may fill blanks, marked "third-party"; blogs/forums leads only |
+| D80 | Thermal suite | A free sauna or steam room counts (included / paid / none) |
+| D81 | Required fees | Ship `fees_pppd` (e.g. Margaritaville Paradise fuel supplement $15) added to the all-in price |
 
 ---
 
@@ -334,7 +337,8 @@ gratuity        = tier.gratuity_pppd
 drinks          = 0 if tier covers requested level else line.{soft|drink}_pkg_pppd
 wifi            = 0 if !wantWifi or tier.wifi_included else line.wifi_pppd
 specialty       = max(0, dinners - tier.included) * line.specialty_meal_price / nights
-a_la_carte      = gratuity + drinks + wifi + specialty
+fees            = ship.fees_pppd or 0      (required surcharges such as a fuel supplement; no bundle covers them, D81)
+a_la_carte      = gratuity + drinks + wifi + specialty + fees
 extras          = min(a_la_carte, min over applicable bundles of (bundle.price_pppd + items the bundle doesn't cover))   (§5.3)
 shareholder_obc = obc_tier(parent, nights) / 2 guests / nights      (0 if ticker unchecked or benefit != yes)
 ALL_IN          = fare + extras − shareholder_obc

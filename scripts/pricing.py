@@ -103,9 +103,14 @@ def _extras_cost(inputs, cover, line):
         else:
             parts["specialty"] = extra * line["specialty_meal_price"] / inputs["nights"]
 
+    # Required per-night fees such as a fuel supplement (D81); no bundle covers them.
+    fees = cover.get("fees_pppd") or 0
+    if fees:
+        parts["fees"] = fees
+
     if missing:
         return None, parts, missing, est
-    return parts["gratuity"] + parts["drinks"] + parts["wifi"] + parts["specialty"], parts, missing, est
+    return parts["gratuity"] + parts["drinks"] + parts["wifi"] + parts["specialty"] + fees, parts, missing, est
 
 
 def bundle_applies(bundle, tier_id):
@@ -143,6 +148,7 @@ def all_in(row, line, bundles, benefits, inputs):
         "drinks": row.get("drinks_included"),
         "wifi": row.get("wifi_included"),
         "meals": row.get("specialty_meals_included"),
+        "fees_pppd": row.get("fees_pppd"),
     }
     total, parts, missing, est = _extras_cost(inputs, base, line)
     best = {"method": "a_la_carte", "total": total, "parts": parts, "missing": missing, "est": est}
@@ -156,6 +162,7 @@ def all_in(row, line, bundles, benefits, inputs):
             "drinks": _max_drinks(base["drinks"], b.get("covers_drinks")),
             "wifi": True if (base["wifi"] is True or b.get("covers_wifi") is True) else base["wifi"],
             "meals": _meals_covered(base["meals"], b.get("covers_specialty_meals")),
+            "fees_pppd": base["fees_pppd"],
         }
         t, p, _missing, e = _extras_cost(inputs, cover, line)
         if t is None:

@@ -102,7 +102,7 @@ const MISSING_LABELS = {
   wifi_included: 'Wi-Fi', wifi_pppd: 'Wi-Fi', specialty_meals_included: 'dinners', specialty_meal_price: 'dinners',
 };
 
-const PART_LABELS = { gratuity: 'Gratuities', drinks: 'Drinks', wifi: 'Wi-Fi', specialty: 'Specialty dinners', bundle: 'Bundle' };
+const PART_LABELS = { gratuity: 'Gratuities', drinks: 'Drinks', wifi: 'Wi-Fi', specialty: 'Specialty dinners', fees: 'Required fees (e.g. fuel supplement)', bundle: 'Bundle' };
 
 function priceBlock(it, data) {
   const { row, priced: p } = it;

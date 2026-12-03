@@ -75,8 +75,12 @@ function extrasCost(inputs, cover, line) {
     else parts.specialty = (extra * line.specialty_meal_price) / inputs.nights;
   }
 
+  // Required per-night fees such as a fuel supplement (D81); no bundle covers them.
+  const fees = cover.fees_pppd || 0;
+  if (fees) parts.fees = fees;
+
   if (missing.length) return { total: null, parts, missing, est };
-  const total = parts.gratuity + parts.drinks + parts.wifi + parts.specialty;
+  const total = parts.gratuity + parts.drinks + parts.wifi + parts.specialty + fees;
   return { total, parts, missing, est };
 }
 
@@ -110,6 +114,7 @@ export function allIn(row, line, bundles, benefits, inputs) {
     drinks: row.drinks_included,
     wifi: row.wifi_included,
     meals: row.specialty_meals_included,
+    fees_pppd: row.fees_pppd,
   };
   let best = { method: 'a_la_carte', ...extrasCost(inputs, baseCover, line) };
 
@@ -121,6 +126,7 @@ export function allIn(row, line, bundles, benefits, inputs) {
       drinks: maxDrinks(baseCover.drinks, b.covers_drinks),
       wifi: baseCover.wifi === true || b.covers_wifi === true ? true : baseCover.wifi,
       meals: mealsCovered(baseCover.meals, b.covers_specialty_meals),
+      fees_pppd: baseCover.fees_pppd,
     };
     const c = extrasCost(inputs, cover, line);
     if (c.total == null) continue;

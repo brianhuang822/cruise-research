@@ -215,6 +215,7 @@ def resolve_rows(t, overrides, prices, src, ship_names, est):
             )  # fmt: skip
             # Estimated fare (D57) for this line and cabin type; the site uses it only while fare_pppn_median is blank.
             row["fare_est_pppn"] = est.get((tr["line_id"], tr["tier_type"]))
+            row["fees_pppd"] = ships[sid].get("fees_pppd")
             row["sources"] = src.of(tr, *used)
             row["last_verified"] = max([tr["last_verified"]] + [o["last_verified"] for o in used])
             rows.append(row)

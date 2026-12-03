@@ -157,6 +157,9 @@ TABLES = {
             "last_refit": ("int", None),
             "gt": ("int", REQUIRED),
             "pax_double": ("int", REQUIRED),
+            # Mandatory per-person, per-night charges besides tips (e.g. a fuel supplement), added to the all-in price
+            # (D81). Blank = none recorded, which prices as 0: these are rare, published surcharges.
+            "fees_pppd": ("num", None),
             **AMENITY_COLUMNS,  # non-blank values override the class
             **SOURCE_COLUMNS,
         },
