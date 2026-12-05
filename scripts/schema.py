@@ -61,6 +61,9 @@ TABLES = {
             "ticker": ("enum:CCL|RCL|NCLH", None),
             "shareholder_benefit": ("enum:yes|no|unknown", REQUIRED),
             "min_age": ("int", None),
+            # Evening dress code (D82): 0 none, 1 smart/elegant casual every night, 2 one or two dress-up nights a
+            # week, 3 formal/gala nights with a classic feel.
+            "formality": ("int", None),
             "drink_pkg_pppd": ("num", None),
             "soft_pkg_pppd": ("num", None),
             "wifi_pppd": ("num", None),
@@ -231,6 +234,7 @@ RANGES = {
     "year_built": (1980, 2027),
     "last_refit": (1985, 2027),
     "min_age": (0, 21),
+    "formality": (0, 3),
     "rank": (1, 20),
     "sqft_min": (80, 6_000),
     "sqft_max": (80, 6_000),

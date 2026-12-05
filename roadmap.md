@@ -101,6 +101,7 @@ A public static site that compares **ship × cabin tier** combinations by hard, 
 | D79 | Wider sources | Third-party ship pages may fill blanks, marked "third-party"; blogs/forums leads only |
 | D80 | Thermal suite | A free sauna or steam room counts (included / paid / none) |
 | D81 | Required fees | Ship `fees_pppd` (e.g. Margaritaville Paradise fuel supplement $15) added to the all-in price |
+| D82 | Evening style | Quiz-only question scored against line `formality` 0-3 (dress up −20/step, relaxed −15/step) |
 
 ---
 
@@ -429,6 +430,7 @@ Cabin mapping in Simple: Inside = `interior`; Ocean view = `oceanview`; Balcony 
 | 2 | How many people will share one cabin? | kids coming | guests per cabin |
 | 3 | How do you feel about kids on board? (adults only / a grown-up feel, a few are fine / doesn't matter) | no kids | adults-only filter → Adults 95; grown-up → Adults 80 |
 | 4 | What should the ship feel like? (lively and late / fun, not wild / calm and grown-up) | always | → Action 90 + Size 75 / Action 65 / Action 10 (+ Adults 80 without kids) |
+| 4b | What's your style in the evening? (dress up / smart casual / relaxed, D82) | once dress codes exist | dress up −20 per step below formal; relaxed −15 per step above none (line `formality` 0-3) |
 | 5 | Is the ship the destination, or the places you visit? | always | ship → Size 85 + Action 80; places → Size 15 |
 | 6 | Where would you like to go? (multi, incl. Hawaii and South America) | always | regions (untagged ships lose 20, D72) |
 | 7 | How much does the food matter? (a highlight / good is enough) | always | a highlight → All-inclusive 85 |

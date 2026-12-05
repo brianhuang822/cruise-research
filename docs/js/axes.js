@@ -107,17 +107,26 @@ function setLeans(items, compass) {
 // Wi-Fi preference (D74): its own term in the fit, beside the axes. Unknown is never a match (D64).
 const wifiGap = (row) => (row.wifi_included === true ? 0 : row.wifi_included === false ? 35 : UNKNOWN_GAP);
 
-// Replace the weighted score with compass fit when the visitor has set at least one axis or the Wi-Fi preference.
-export function applyCompass(items, compass, { wifiPref = false } = {}) {
+// Evening style (D82), also its own term: the line's dress code on a 0-3 scale. Someone who likes dressing up loses
+// 20 a step below formal; someone who wants no dress code loses 15 a step above none (dress-up nights are optional).
+function styleGap(style, line) {
+  const f = line.formality;
+  if (f == null) return UNKNOWN_GAP;
+  return style === 'dressy' ? (3 - f) * 20 : f * 15;
+}
+
+// Replace the weighted score with compass fit when the visitor has set at least one axis or a quiz preference.
+export function applyCompass(items, compass, { wifiPref = false, style = null } = {}) {
   const keys = AXES.map(([k]) => k).filter((k) => compass[k] != null);
-  if (!keys.length && !wifiPref) return false;
+  if (!keys.length && !wifiPref && !style) return false;
   setLeans(items, compass);
   // A visitor who leans grown-up (70+) has said it plainly, so that gap counts twice and size and action alone can't
   // outvote it (D75, amends D59's equal axes).
   const counted = compass.adults >= GROWN_UP ? [...keys, 'adults'] : keys;
   for (const it of items) {
     // Rank on the exact fit and show it rounded, so rounding doesn't make ties that the cheaper cabin then wins.
-    it.score = 100 - mean([...counted.map((k) => gap(k, compass[k], it.ax[k])), ...(wifiPref ? [wifiGap(it.row)] : [])]);
+    const prefs = [...(wifiPref ? [wifiGap(it.row)] : []), ...(style ? [styleGap(style, it.line)] : [])];
+    it.score = 100 - mean([...counted.map((k) => gap(k, compass[k], it.ax[k])), ...prefs]);
     it.fit = Math.round(it.score);
     it.used = keys.filter((k) => it.ax[k] != null).length;
     it.of = keys.length;

@@ -11,6 +11,8 @@ import { onPersonaClick, personaCard } from './persona.js';
 // Filled from the data in initWizard: line ids for each line type (see lineTypes), and the reverse.
 let LINE_TYPES = {};
 let TYPE_OF = {};
+// Ask about evening style only once the data has dress codes to score it against (D82).
+let HAS_DRESS_CODES = false;
 const add = (list, values) => values.reduce((acc, v) => toggleIn(acc, v, true), list);
 // Fares are estimates (D57), so a budget limit has leeway rather than cutting off a line for a few dollars (D64).
 const BUDGET_LEEWAY = 1.15;
@@ -34,6 +36,11 @@ export const QUESTIONS = [
       ['quiet', 'Calm and grown-up: talks, wine, early nights']],
     apply: () => {},
     axes: (a, ans) => ({ party: { action: 90, size: 75 }, lively: { action: 65 }, quiet: { action: 10, ...(ans.who === 'family' ? {} : { adults: 80 }) } })[a] ?? {} },
+  // D82: evening style is a quiz-only preference scored against each line's dress code (0-3), not a compass axis.
+  { id: 'style', title: "What's your style in the evening?", show: () => HAS_DRESS_CODES, options: [
+      ['dressy', 'Dress up: formal nights, ballroom, classic elegance'], ['smart', 'Smart casual is fine'],
+      ['relaxed', 'Relaxed: no dress code']],
+    apply: (a, s) => { s.style = a === 'smart' ? null : a; } },
   { id: 'focus', title: 'Is the ship the destination, or the places you visit?', options: [
       ['ship', 'The ship: I want lots to do on board'], ['both', 'A bit of both'], ['ports', 'The places: more time ashore, smaller ships']],
     apply: () => {},
@@ -260,6 +267,7 @@ const typeLabel = (lineId) => QUESTIONS.find((q) => q.id === 'line_type').option
 export function initWizard(goTo, data) {
   LINE_TYPES = lineTypes(data);
   TYPE_OF = Object.fromEntries(Object.entries(LINE_TYPES).flatMap(([type, ids]) => ids.map((id) => [id, type])));
+  HAS_DRESS_CODES = data.lines.some((l) => l.formality != null);
   const names = Object.fromEntries(data.lines.map((l) => [l.line_id, shortName(l.name)]));
   const lineType = QUESTIONS.find((q) => q.id === 'line_type');
   lineType.options = lineType.options.map(([k, label, blurb]) => [k, label, `${(LINE_TYPES[k] ?? []).map((id) => names[id]).sort().join(', ')}. ${blurb}`]);

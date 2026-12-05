@@ -32,6 +32,8 @@ function verdict(k, want, at) {
 
 const setAxes = (compass) => AXES.filter(([k]) => compass[k] != null);
 const wifiText = (row) => (row.wifi_included === true ? 'included' : row.wifi_included === false ? 'not included' : 'no data');
+const DRESS = ['no dress code', 'smart casual every night', 'one or two dress-up nights a week', 'formal and gala nights'];
+const dressText = (line) => DRESS[line.formality] ?? 'no data';
 
 // marks: [{ cls, at, name }]: the visitor first, then one or two lines.
 function axisRow([k, left, right], compass, marks) {
@@ -60,6 +62,7 @@ function diffView(entries, compass, state) {
     ${b ? '' : scoreLine(a)}
     ${setAxes(compass).map((ax) => axisRow(ax, compass, marks(ax[0])))}
     ${state.wifiPref ? html`<p class="axis-say"><strong>Wi-Fi in the fare:</strong> ${a.it.line.name} ${wifiText(a.it.row)}${b ? `, ${b.it.line.name} ${wifiText(b.it.row)}` : ''}</p>` : ''}
+    ${state.style ? html`<p class="axis-say"><strong>Evening dress:</strong> ${a.it.line.name} ${dressText(a.it.line)}${b ? `, ${b.it.line.name} ${dressText(b.it.line)}` : ''}</p>` : ''}
   </div>`;
 }
 
