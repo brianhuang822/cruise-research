@@ -2,7 +2,7 @@
 import { html } from '../dom.js';
 import { AXES, gap } from '../axes.js';
 import { sortItems } from '../engine.js';
-import { byShip } from './common.js';
+import { byShip, costNote } from './common.js';
 
 // Per axis: [left pole, right pole], each [adjective, noun]. The strongest leaning gives the noun, the next the adjective.
 const POLES = {
@@ -67,6 +67,7 @@ export function personaCard(items, compass, typeLabel) {
     <p class="persona-type">${name}</p>
     ${leans.length ? html`<ul class="persona-traits" aria-label="What you and this line share">${leans.slice(0, 3).map((l) => html`<li>${l.label}</li>`)}</ul>` : ''}
     <p class="persona-facts">${typeLabel(best.line.line_id)} · Best ship: ${best.ship.name}${best.fit != null ? ` · ${best.fit}% match` : ''}</p>
+    ${costNote(best) ? html`<p class="persona-why">${costNote(best)}</p>` : ''}
     ${rest.length ? html`<p class="persona-also">Also your kind: ${rest.slice(0, 2).map((it) => `${it.line.name}${pct(it)}`).join(' · ')}</p>` : ''}
     <div class="persona-actions" data-text="${text}" data-url="${siteUrl()}">
       <button type="button" class="btn-invert" id="p-copy">Copy</button>

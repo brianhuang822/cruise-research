@@ -442,6 +442,7 @@ abbr.est { text-decoration: none; cursor: help; margin-right: 1px; color: var(--
   background: linear-gradient(135deg, var(--sea), color-mix(in srgb, var(--sea) 65%, var(--ink)));
 }
 .persona :where(p) { margin: 0; }
+.persona-why { font-size: var(--step--1); opacity: 0.9; }
 .persona-kicker { font: 600 0.75rem/1.2 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
 .persona-line { margin: 6px 0 2px; font: 700 var(--step-3)/1.05 var(--font-display); text-wrap: balance; }
 .persona-type { font: 600 var(--step-1)/1.3 var(--font-display); letter-spacing: 0.01em; }

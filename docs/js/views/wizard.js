@@ -197,7 +197,7 @@ function resultsView(items) {
   const top = ships.slice(0, shown);
   return html`<div class="quiz-results">
     ${personaCard(items, s.compass, typeLabel)}
-    ${isSet(s.compass) ? lineList({ items, state: s, typeLabel, compare, open: openLines }) : ''}
+    ${isSet(s.compass) || s.style || s.wifiPref ? lineList({ items, state: s, typeLabel, compare, open: openLines }) : ''}
     <div class="results-head">
       <h2 class="quiz-title">Your matches</h2>
       <p class="tally">${tallyText(ships.length, items.length)}</p>
