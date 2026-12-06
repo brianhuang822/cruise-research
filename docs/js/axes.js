@@ -37,7 +37,8 @@ export const AXES = [
     const adult = line.min_age != null && line.min_age >= 18 ? 1 : null;
     return shrunk([adult, adult, no(ship.kids_club), no(ship.teen_club), no(ship.water_slides), no(ship.splash_area)]);
   }],
-  ['action', 'Relaxed', 'Action-packed', ({ ship }) => shrunk(ACTION.map((k) => yes(ship[k])))],
+  // A line's late-night scene counts beside the deck attractions (D83), so a party line without slides isn't "calm".
+  ['action', 'Relaxed', 'Action-packed', ({ ship, line }) => shrunk([...ACTION.map((k) => yes(ship[k])), yes(line.nightlife)])],
   ['newness', 'Classic', 'Brand-new', ({ ship }) => ship.newest_year],
   // On an all-suite luxury line every venue is open to every guest, so no suites-only lounge, restaurant or boarding
   // lane is "not applicable", not a missing perk (D74). Butler and concierge still count.
@@ -125,7 +126,9 @@ export function applyCompass(items, compass, { wifiPref = false, style = null } 
   const counted = compass.adults >= GROWN_UP ? [...keys, 'adults'] : keys;
   for (const it of items) {
     // Rank on the exact fit and show it rounded, so rounding doesn't make ties that the cheaper cabin then wins.
-    const prefs = [...(wifiPref ? [wifiGap(it.row)] : []), ...(style ? [styleGap(style, it.line)] : [])];
+    // "Dress up" counts twice (D83): one term among about six was too weak to pull a dressy traveller off a casual ship.
+    const styleTerms = style ? Array(style === 'dressy' ? 2 : 1).fill(styleGap(style, it.line)) : [];
+    const prefs = [...(wifiPref ? [wifiGap(it.row)] : []), ...styleTerms];
     it.score = 100 - mean([...counted.map((k) => gap(k, compass[k], it.ax[k])), ...prefs]);
     it.fit = Math.round(it.score);
     it.used = keys.filter((k) => it.ax[k] != null).length;

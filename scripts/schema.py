@@ -64,6 +64,8 @@ TABLES = {
             # Evening dress code (D82): 0 none, 1 smart/elegant casual every night, 2 one or two dress-up nights a
             # week, 3 formal/gala nights with a classic feel.
             "formality": ("int", None),
+            # Known for a late-night scene (clubs, bars busy past midnight, deck parties) = 1; quiet evenings = 0 (D83).
+            "nightlife": ("bool", None),
             "drink_pkg_pppd": ("num", None),
             "soft_pkg_pppd": ("num", None),
             "wifi_pppd": ("num", None),

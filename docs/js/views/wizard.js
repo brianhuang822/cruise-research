@@ -30,12 +30,15 @@ export const QUESTIONS = [
     show: (ans) => ans.who !== 'family',
     options: [['yes', 'Adults only, please'], ['mostly', 'A few are fine, but I want a grown-up feel'], ['no', "Doesn't matter"]],
     apply: (a, s) => { s.adults = a === 'yes'; },
-    axes: (a) => ({ yes: { adults: 95 }, mostly: { adults: 80 } })[a] ?? {} },
+    // D83: "a grown-up feel" is a mild lean (70, still counted twice by D75) so premium lines with a kids' club aren't
+    // marked down 20-50 points against adults-only lines.
+    axes: (a) => ({ yes: { adults: 95 }, mostly: { adults: 70 } })[a] ?? {} },
   { id: 'vibe', title: 'What should the ship feel like?', options: [
       ['party', 'Lively and late: pool parties, bars, nightlife'], ['lively', 'Fun, but not wild'],
       ['quiet', 'Calm and grown-up: talks, wine, early nights']],
     apply: () => {},
-    axes: (a, ans) => ({ party: { action: 90, size: 75 }, lively: { action: 65 }, quiet: { action: 10, ...(ans.who === 'family' ? {} : { adults: 80 }) } })[a] ?? {} },
+    // D83: "fun, but not wild" votes nothing; as Action 65 it made the middle a sharp target that a few ships hit exactly.
+    axes: (a, ans) => ({ party: { action: 90, size: 75 }, quiet: { action: 10, ...(ans.who === 'family' ? {} : { adults: 80 }) } })[a] ?? {} },
   // D82: evening style is a quiz-only preference scored against each line's dress code (0-3), not a compass axis.
   { id: 'style', title: "What's your style in the evening?", show: () => HAS_DRESS_CODES, options: [
       ['dressy', 'Dress up: formal nights, ballroom, classic elegance'], ['smart', 'Smart casual is fine'],
