@@ -92,3 +92,16 @@ Findings that shaped decisions, with sources. Dates are when they were checked.
   ([Cruise Industry News, Aug 2026](https://cruiseindustrynews.com/cruise-news/2026/08/here-are-all-the-ships-leaving-the-nclh-fleet/),
   [Cruise Hive](https://www.cruisehive.com/regents-oldest-ship-to-exit-fleet-in-2028-under-new-residential-cruise-agreement/200951)).
   Kept in the fleet until an official date is found.
+
+## 2026-12-06 · Quiz audit round 4 result (D82, D83)
+
+- 31 new cited traveller profiles (U.S. News 2027, Cruise Critic, The Points Guy, Fodor's): card line in the experts'
+  set 58% -> 81%, good or acceptable 90% -> 97%, indefensible cards 1 -> 0 after the D83 changes and nightlife data.
+  Round-3 profiles (re-answered as line-kind likes): 68% good, 100% good or acceptable.
+- 2,000 random quizzes: 0% empty, 7.4% of cards unconfirmed, 3.4% show 100%. Lines above 3x fleet share, with the
+  answers behind them: Virgin 4.7x (114 of 172 wins from "Adults only, please"; 1.9x without), Oceania 3.0x (122 of
+  193 from "Adults only, please"; adults-only since Jan 2026), Crystal 4.2x (35 of 77 from "I want a window"; the only
+  all-inclusive luxury line selling window cabins without a balcony). The shares question still rarely changes the
+  card; the owner kept it (it adjusts prices for shareholders).
+- Remaining known miss: a wheelchair user gets an all-inclusive luxury line; the quiz has no accessibility question
+  (D36). Nightlife is blank for nine lines where sources disagree.
