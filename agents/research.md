@@ -105,3 +105,15 @@ Findings that shaped decisions, with sources. Dates are when they were checked.
   card; the owner kept it (it adjusts prices for shareholders).
 - Remaining known miss: a wheelchair user gets an all-inclusive luxury line; the quiz has no accessibility question
   (D36). Nightlife is blank for nine lines where sources disagree.
+
+## 2026-12-11 · Fleet check
+
+- Added: Explora III (in service 24 Jul 2026; 72,810 GT, 922 guests; new LNG class), MSC World Asia (first cruise
+  4 Dec 2026; World class), Viking Libra (delivered 25 Nov 2026; Vela class), Windstar Star Seeker (sailing since
+  28 Dec 2025; 224 guests; new class). New classes have no amenity data yet (unknown, not "no").
+- Nothing to remove. Seven Seas Navigator sails for Regent until Dec 2027 (last voyage ends Lisbon 10 Dec 2027,
+  Baird Maritime 25 Nov 2026); the Oct 2026 date came from a cancelled charter. Avora (the buyer) filed for Chapter 11
+  on 23 Nov 2026, so the handover may change.
+- Not added: Viking Yi Dun (Mandarin-language cruises only, not on Viking's US site); ships whose first sailing is
+  after 2026-12-11 (Seven Seas Prestige and Windstar Star Explorer 28 Dec 2026, Margaritaville Beachcomber Jan 2027).
+  Known future leavers: Norwegian Sun (Sep 2027), Oceania Insignia (Nov 2027), Oceania Sirena (spring 2028).
