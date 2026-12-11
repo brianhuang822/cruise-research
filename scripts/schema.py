@@ -42,6 +42,7 @@ AMENITY_COLUMNS = {
     "splash_area": ("bool", None),
     "promenade_deck": ("bool", None),  # outdoor deck you can walk all the way around
     "covered_pool": ("bool", None),  # a pool under a fixed or retractable roof
+    "accessible_cabins": ("int", None),  # wheelchair-accessible staterooms on the ship (D85)
 }
 
 SOURCE_COLUMNS = {
@@ -64,8 +65,9 @@ TABLES = {
             # Evening dress code (D82): 0 none, 1 smart/elegant casual every night, 2 one or two dress-up nights a
             # week, 3 formal/gala nights with a classic feel.
             "formality": ("int", None),
-            # Known for a late-night scene (clubs, bars busy past midnight, deck parties) = 1; quiet evenings = 0 (D83).
-            "nightlife": ("bool", None),
+            # Late-night scene (D83, D84): lively (clubs, bars busy past midnight, deck parties), mixed (a club or
+            # late bar but mostly gentle evenings; sources disagree), quiet (early nights). Blank = too little evidence.
+            "nightlife": ("enum:lively|mixed|quiet", None),
             "drink_pkg_pppd": ("num", None),
             "soft_pkg_pppd": ("num", None),
             "wifi_pppd": ("num", None),
@@ -242,6 +244,7 @@ RANGES = {
     "sqft_max": (80, 6_000),
     "max_guests": (1, 12),
     "pools": (0, 20),
+    "accessible_cabins": (0, 200),
     "specialty_restaurants": (0, 40),
     "min_nights": (1, 999),
     "max_nights": (1, 999),

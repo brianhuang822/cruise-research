@@ -1,7 +1,7 @@
 // Simple mode: the most-used filters in one bar, results as cards.
 import { $, html, mount } from '../dom.js';
 import { fresh, store, toggleIn } from '../state.js';
-import { applyPreset, byShip, fareState, presetChips, regionOptions, shipCards, sortSelect, tallyText } from './common.js';
+import { applyPreset, byShip, fareCheck, fareState, presetChips, regionOptions, shipCards, sortSelect, tallyText } from './common.js';
 
 const PAGE = 12;
 let shown = PAGE;
@@ -139,6 +139,7 @@ export function renderSimple(items) {
       <p class="tally">${tallyText(ships.length, items.length)}</p>
       ${sortSelect('s-sort', s.sort)}
     </div>
+    ${fareCheck(items)}
     ${Object.keys(s.compass).length ? html`<p class="notice">Best match uses your compass from Help me choose. <button type="button" class="link" id="s-clear-compass">Clear</button></p>` : ''}
     ${hidden ? html`<p class="notice">+${hidden} more setting${hidden === 1 ? '' : 's'} from other modes. <button type="button" class="link" id="s-clear-hidden">Clear</button></p>` : ''}
     ${items.length

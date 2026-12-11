@@ -114,9 +114,8 @@ export function renderDetailed(items) {
   const fc = activeFilterCount(s);
   $('filter-count').textContent = fc ? `${fc} active` : '';
   $('notice').hidden = fares === 'real';
-  $('notice').textContent = fares === 'estimate'
-    ? 'Prices marked ~ are estimates: a typical fare for each line and cabin type, plus your extras. Real fares per ship replace them when loaded.'
-    : "Fares aren't loaded yet. Each cabin shows its extra cost per night until they are.";
+  if (fares === 'estimate') mount($('notice'), html`Prices marked ~ are estimates: a typical fare for each line and cabin type, plus your extras. For real fares on your dates, search <a href="https://www.cruiseplum.com/search" target="_blank" rel="noopener">CruisePlum →</a>`);
+  else $('notice').textContent = "Fares aren't loaded yet. Each cabin shows its extra cost per night until they are.";
   $('price-hint').textContent = priced ? 'All-in per person per night for your trip settings.' : 'Works once fares are added.';
   if (!items.length) {
     mount($('rows'), html`<p class="empty">No cabins match these filters. Turn one off, or choose Show under “Rows with unknown data”.</p>`);

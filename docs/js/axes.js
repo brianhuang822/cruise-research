@@ -7,6 +7,7 @@
 const TIER_LEVEL = { interior: 0, oceanview: 0.15, balcony: 0.3, perk_class: 0.5, junior_suite: 0.6, suite: 0.8, top_suite: 1 };
 const DRINKS = { none: 0, soft: 0.5, alcohol: 1 };
 const DINING = { main_only: 0, some_specialty: 0.5, all: 1 };
+const NIGHT = { quiet: 0, mixed: 0.5, lively: 1 };
 const ACTION = ['water_slides', 'sports_court', 'mini_golf', 'pickleball', 'splash_area'];
 const VIP = ['butler', 'concierge', 'private_restaurant', 'private_lounge', 'priority_boarding'];
 const SHIP_WIDE = new Set(['private_restaurant', 'private_lounge', 'priority_boarding']);
@@ -38,7 +39,7 @@ export const AXES = [
     return shrunk([adult, adult, no(ship.kids_club), no(ship.teen_club), no(ship.water_slides), no(ship.splash_area)]);
   }],
   // A line's late-night scene counts beside the deck attractions (D83), so a party line without slides isn't "calm".
-  ['action', 'Relaxed', 'Action-packed', ({ ship, line }) => shrunk([...ACTION.map((k) => yes(ship[k])), yes(line.nightlife)])],
+  ['action', 'Relaxed', 'Action-packed', ({ ship, line }) => shrunk([...ACTION.map((k) => yes(ship[k])), NIGHT[line.nightlife] ?? null])],
   ['newness', 'Classic', 'Brand-new', ({ ship }) => ship.newest_year],
   // On an all-suite luxury line every venue is open to every guest, so no suites-only lounge, restaurant or boarding
   // lane is "not applicable", not a missing perk (D74). Butler and concierge still count.

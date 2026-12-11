@@ -3,7 +3,7 @@
 import { $, html, mount } from '../dom.js';
 import { lineTypes } from '../engine.js';
 import { fresh, store, toggleIn } from '../state.js';
-import { byShip, shipCards, sortSelect, tallyText } from './common.js';
+import { byShip, fareCheck, shipCards, sortSelect, tallyText } from './common.js';
 import { bindMapTooltip, compassPanel, compassSliders, isSet } from './compass.js';
 import { lineList } from './lines.js';
 import { onPersonaClick, personaCard } from './persona.js';
@@ -11,8 +11,10 @@ import { onPersonaClick, personaCard } from './persona.js';
 // Filled from the data in initWizard: line ids for each line type (see lineTypes), and the reverse.
 let LINE_TYPES = {};
 let TYPE_OF = {};
-// Ask about evening style only once the data has dress codes to score it against (D82).
+// Ask about evening style only once the data has dress codes to score it against (D82), and about accessible cabins
+// only once ships have accessible-cabin counts (D85).
 let HAS_DRESS_CODES = false;
+let HAS_ACCESS_DATA = false;
 const add = (list, values) => values.reduce((acc, v) => toggleIn(acc, v, true), list);
 // Fares are estimates (D57), so a budget limit has leeway rather than cutting off a line for a few dollars (D64).
 const BUDGET_LEEWAY = 1.15;
@@ -26,6 +28,10 @@ export const QUESTIONS = [
   { id: 'cabin_size', title: 'How many people will share one cabin?', help: 'Prices still assume two per cabin.',
     show: (ans) => ans.who === 'family', options: [['3', 'Three'], ['4', 'Four'], ['5', 'Five'], ['6', 'Six or more']],
     apply: (a, s) => { s.guests = Number(a); } },
+  // D85: a ship with no wheelchair-accessible cabin misses this answer (−15, D77); unknown costs as usual.
+  { id: 'access', title: 'Do you need a wheelchair-accessible cabin?', show: () => HAS_ACCESS_DATA,
+    options: [['yes', 'Yes'], ['no', 'No']],
+    apply: (a, s) => { if (a === 'yes') s.amen = add(s.amen, ['accessible_cabins']); } },
   { id: 'adults_only', title: 'How do you feel about kids on board?',
     show: (ans) => ans.who !== 'family',
     options: [['yes', 'Adults only, please'], ['mostly', 'A few are fine, but I want a grown-up feel'], ['no', "Doesn't matter"]],
@@ -209,6 +215,7 @@ function resultsView(items) {
       <p class="rank-summary">${isSet(s.compass) ? 'Ranked by how closely each ship fits your answers. Nothing is hidden: a ship that misses an answer scores lower, and its card says why.' : 'Ranked by price and ship size. Answer more questions, or set your compass below, to rank by fit.'}</p>
       ${sortSelect('q-sort', s.sort)}
     </div>
+    ${fareCheck(items)}
     ${isSet(s.compass) && items.length ? compassPanel(ships, s.compass) : ''}
     ${shipCards(top)}
     ${ships.length > shown ? html`<button type="button" class="btn-more" id="q-more">Show 5 more ships</button>` : ''}
@@ -271,6 +278,7 @@ export function initWizard(goTo, data) {
   LINE_TYPES = lineTypes(data);
   TYPE_OF = Object.fromEntries(Object.entries(LINE_TYPES).flatMap(([type, ids]) => ids.map((id) => [id, type])));
   HAS_DRESS_CODES = data.lines.some((l) => l.formality != null);
+  HAS_ACCESS_DATA = data.ships.some((s) => s.accessible_cabins != null);
   const names = Object.fromEntries(data.lines.map((l) => [l.line_id, shortName(l.name)]));
   const lineType = QUESTIONS.find((q) => q.id === 'line_type');
   lineType.options = lineType.options.map(([k, label, blurb]) => [k, label, `${(LINE_TYPES[k] ?? []).map((id) => names[id]).sort().join(', ')}. ${blurb}`]);

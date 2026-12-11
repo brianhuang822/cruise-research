@@ -103,6 +103,8 @@ A public static site that compares **ship × cabin tier** combinations by hard, 
 | D81 | Required fees | Ship `fees_pppd` (e.g. Margaritaville Paradise fuel supplement $15) added to the all-in price |
 | D82 | Evening style | Quiz-only question scored against line `formality` 0-3 (dress up −20/step, relaxed −15/step) |
 | D83 | Quiz round 4 | Dress up ×2; grown-up feel Adults 70; fun-not-wild votes nothing; line `nightlife` in the action axis; seasonal kids' programmes = no data |
+| D84 | Fares and nightlife | Estimates stay with a CruisePlum link for real fares; nightlife lively/mixed/quiet |
+| D85 | Accessibility | Quiz: wheelchair-accessible cabin (yes/no); ship `accessible_cabins`; no accessible cabin −15 |
 
 ---
 
@@ -429,6 +431,7 @@ Cabin mapping in Simple: Inside = `interior`; Ocean view = `oceanview`; Balcony 
 |---|---|---|---|
 | 1 | Are any kids coming? (yes / no) | always | yes → `kids_club` amenity, Family 10 |
 | 2 | How many people will share one cabin? | kids coming | guests per cabin |
+| 2b | Do you need a wheelchair-accessible cabin? (yes / no, D85) | once counts exist | yes → `accessible_cabins` answer: a ship with none −15 |
 | 3 | How do you feel about kids on board? (adults only / a grown-up feel, a few are fine / doesn't matter) | no kids | adults-only → Adults 95; grown-up → Adults 70 (D83); both counted twice (D75) |
 | 4 | What should the ship feel like? (lively and late / fun, not wild / calm and grown-up) | always | → Action 90 + Size 75 / nothing (D83) / Action 10 (+ Adults 80 without kids) |
 | 4b | What's your style in the evening? (dress up / smart casual / relaxed, D82) | once dress codes exist | dress up −20 per step below formal; relaxed −15 per step above none (line `formality` 0-3) |

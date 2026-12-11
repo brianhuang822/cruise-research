@@ -80,6 +80,9 @@ check('D82 smart casual sets no style', s2.style == null);
 const styled = fresh();
 QUESTIONS.find((q) => q.id === 'style').apply('dressy', styled);
 check('D82 dress up sets the style', styled.style === 'dressy');
+const access = fresh();
+QUESTIONS.find((q) => q.id === 'access').apply('yes', access);
+check('D85 accessible cabin is an answer to score', access.amen.includes('accessible_cabins'));
 
 if (failures.length) {
   console.error(`${failures.length} quiz check(s) failed:\n${[...new Set(failures)].slice(0, 20).join('\n')}`);

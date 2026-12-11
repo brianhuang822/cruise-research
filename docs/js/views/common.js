@@ -134,8 +134,15 @@ function estimateNote(row, data) {
   const urls = e.sources.map((id) => data.sources[id]).filter(Boolean);
   return html`<p class="hint">Estimated fare: a typical price for this line and cabin type, not this ship or a specific sailing.
     Based on: ${e.samples}. ${e.notes || ''}
-    ${urls.map((u, i) => html`<a href="${u}" target="_blank" rel="noopener">source ${i + 1}</a> `)}</p>`;
+    ${urls.map((u, i) => html`<a href="${u}" target="_blank" rel="noopener">source ${i + 1}</a> `)}
+    For real fares on actual sailings, <a href="${CRUISEPLUM}" target="_blank" rel="noopener">search CruisePlum →</a></p>`;
 }
+
+// Prices are estimates for comparing lines (D57); real fares for given dates are one search away (D84).
+const CRUISEPLUM = 'https://www.cruiseplum.com/search';
+export const fareCheck = (items) => (items.some((it) => it.priced.estimated)
+  ? html`<p class="notice fare-check">Prices are estimates to compare lines, not quotes. For real fares on your dates, search <a href="${CRUISEPLUM}" target="_blank" rel="noopener">CruisePlum →</a></p>`
+  : '');
 
 // Fares on the site: real medians, estimates, or none yet.
 export const fareState = (data) =>
@@ -184,11 +191,12 @@ function shipBlock(ship, line) {
       <dt>Water slides · splash area</dt><dd>${yn(ship.water_slides)} · ${yn(ship.splash_area)}</dd>
       <dt>Mini golf</dt><dd>${yn(ship.mini_golf)}</dd>
       <dt>Promenade deck · covered pool</dt><dd>${yn(ship.promenade_deck)} · ${yn(ship.covered_pool)}</dd>
+      <dt>Wheelchair-accessible cabins</dt><dd>${ship.accessible_cabins ?? unknown()}</dd>
       <dt>Sails ${ship.deployment_basis === 'curated' ? '(approx.)' : ''}</dt><dd>${ship.regions ? ship.regions.join(', ') : unknown()}</dd>
       ${ship.homeports ? html`<dt>US home ports</dt><dd>${ship.homeports.join(', ')}</dd>` : ''}
     </dl>
     <p class="sailings"><a href="${ship.official_url}" target="_blank" rel="noopener">See sailings on ${line.name} →</a>
-      <a href="https://www.cruiseplum.com/search" target="_blank" rel="noopener">Compare sailing prices on CruisePlum →</a></p>
+      <a href="${CRUISEPLUM}" target="_blank" rel="noopener">Compare sailing prices on CruisePlum →</a></p>
   </div>`;
 }
 
