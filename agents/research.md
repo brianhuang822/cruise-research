@@ -117,3 +117,14 @@ Findings that shaped decisions, with sources. Dates are when they were checked.
 - Not added: Viking Yi Dun (Mandarin-language cruises only, not on Viking's US site); ships whose first sailing is
   after 2026-12-11 (Seven Seas Prestige and Windstar Star Explorer 28 Dec 2026, Margaritaville Beachcomber Jan 2027).
   Known future leavers: Norwegian Sun (Sep 2027), Oceania Insignia (Nov 2027), Oceania Sirena (spring 2028).
+
+## 2026-12-17 · Wheelchair-accessible cabins (D85)
+
+- Counts for 222 of 223 ships (Pride of America open: sources say 20, 22 or 24). Official accessibility pages and
+  accessible deck plans first; CruiseMapper, Special Needs at Sea and PlanetCruise otherwise (marked "third-party").
+- Caveat: third-party totals usually include ambulatory rooms (grab bars, no roll-in space). Carnival's official
+  accessible deck plans (Oct-Dec 2026) count fully accessible and single-side-approach rooms only, and replaced the
+  third-party numbers on 16 Carnival ships (e.g. Vista 65 -> 25; Sunshine 32 -> 0, its plan lists ambulatory rooms
+  only). Other third-party-only counts may overstate the same way (Special Needs at Sea gave Eurodam 30 vs Holland
+  America's official 10). The quiz only uses "any wheelchair-accessible cabin or none", so this matters most for
+  zeros: Carnival Sunshine, Wind Star, Wind Spirit and Wind Surf.
