@@ -48,7 +48,23 @@ def flat_csv(dataset) -> str:
     return buf.getvalue()
 
 
+# Working fields the site never reads: research notes (what visitors see is `guest_note`), build reports, and columns that
+# are empty on every row. They stay in data/dataset.json.
+SITE_DROP_TABLES = ("coverage", "schema_version", "warnings")
+SITE_NOTE_FREE = ("lines", "ships", "tiers", "bundles", "shareholder_benefits", "rows")
+
+
+def site_view(dataset) -> dict:
+    """The dataset as published in docs/data.json, without the fields only maintainers need."""
+    site = {k: v for k, v in dataset.items() if k not in SITE_DROP_TABLES}
+    for table in SITE_NOTE_FREE:
+        site[table] = [{k: v for k, v in r.items() if k != "notes"} for r in site[table]]
+    empty = {k for k in site["rows"][0] if all(r.get(k) is None for r in site["rows"])} if site["rows"] else set()
+    site["rows"] = [{k: v for k, v in r.items() if k not in empty} for r in site["rows"]]
+    return site
+
+
 def render(dataset) -> dict:
     pretty = json.dumps(dataset, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
-    compact = json.dumps(dataset, separators=(",", ":"), sort_keys=True, ensure_ascii=False) + "\n"
+    compact = json.dumps(site_view(dataset), separators=(",", ":"), sort_keys=True, ensure_ascii=False) + "\n"
     return {OUT_JSON: pretty, OUT_SITE: compact, OUT_CSV: flat_csv(dataset)}

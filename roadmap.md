@@ -105,6 +105,8 @@ A public static site that compares **ship × cabin tier** combinations by hard, 
 | D83 | Quiz round 4 | Dress up ×2; grown-up feel Adults 70; fun-not-wild votes nothing; line `nightlife` in the action axis; seasonal kids' programmes = no data |
 | D84 | Fares and nightlife | Estimates stay with a CruisePlum link for real fares; nightlife lively/mixed/quiet |
 | D85 | Accessibility | Quiz: wheelchair-accessible cabin (yes/no); ship `accessible_cabins`; no accessible cabin −15 |
+| D86 | Review fixes | A better cabin counts as a match; quiz state separate from Simple/Detailed; Browse carries budget, cabin, region; top 8 lines; links reopen results; `guest_note` |
+| D87 | Quiz scorecard | 35 cited travellers in `tests/travellers.json`, 17 held out from tuning |
 
 ---
 
@@ -269,6 +271,7 @@ Amenities are stored at **ShipClass** level with **Ship** overrides (refits chan
 | `thermal_suite_included` | bool | e.g. Celebrity AquaClass |
 | `sqft_min`, `sqft_max` | int | Typical interior sq ft (ship overrides allowed) |
 | `ships` | text | `all` or `;`-separated ship_ids (where the tier exists) |
+| `guest_note` | text | Shown to visitors as "Good to know" (D86); `notes` is research only |
 | `source_urls`, `last_verified` | | |
 
 **`ship_classes.csv`** and **`ships.csv`** — amenity columns live on the class; any non-blank ship value overrides.
@@ -439,7 +442,7 @@ Cabin mapping in Simple: Inside = `interior`; Ocean view = `oceanview`; Balcony 
 | 6 | Where would you like to go? (multi, incl. Hawaii and South America) | always | regions (untagged ships lose 20, D72) |
 | 7 | How much does the food matter? (a highlight / good is enough) | always | a highlight → All-inclusive 85 |
 | 8 | Which kinds of cruise line appeal to you? (multi, D78) | always | lines of kinds not picked score −15 (nothing hidden); skip = all even |
-| 9 | What kind of cabin? | always | cabin types; suite → Suite 90, inside → Suite 15 |
+| 9 | What kind of cabin? | always | the least cabin that will do (`minCabin`, D86): a better one is a match, a lesser one −15; suite → Suite 90; inside → nothing |
 | 10 | Which suite perks matter? (multi) | suite | perk filters |
 | 11 | What do you usually drink? | always | drinks input |
 | 12 | Do you need Wi-Fi? (rather included / will pay / no) | always | Wi-Fi input; rather included → a Wi-Fi-included term in the fit, no filter (D70, D74) |
@@ -449,7 +452,7 @@ Cabin mapping in Simple: Inside = `interior`; Ocean view = `oceanview`; Balcony 
 | 16 | Anything for the kids? (multi) | kids coming | amenity filters |
 | 17 | Own 100+ shares of a cruise company? (multi) | always | tickers |
 
-Results: the "Your kind of cruise" card (D63), "Every cruise line" with each line's %, what it misses and compare-two (D76, D77), then ships by match with at most two per line leading (D68), the compass panel, "Your answers" with Change links, and "Adjust your compass" sliders. Nothing is ever empty: every ship is scored (D77).
+Results: the "Your kind of cruise" card (D63), "Every cruise line" (top 8, then "Show all", D86) with each line's %, what it misses and compare-two (D76, D77), then ships by match with at most two per line leading (D68), the compass panel, "Your answers" with Change links, and "Adjust your compass" sliders. Nothing is ever empty: every ship is scored (D77).
 
 ## 8. Architecture
 

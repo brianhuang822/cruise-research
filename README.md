@@ -16,7 +16,7 @@ data/snapshots/    scripted, dated fetches (CDC sanitation scores, Wikidata cros
 data/dataset.json  built dataset (committed); data/dataset.csv is the same data, flat, for analysis
 scripts/           fetchers, validator/builder, Python mirror of the pricing engine
 docs/              the static site (GitHub Pages root); docs/data.json is a build output
-tests/             build determinism, schema checks, JS/Python pricing parity
+tests/             build determinism, schema checks, JS/Python pricing parity, quiz rules and traveller scorecard
 ```
 
 ## Commands
@@ -27,6 +27,7 @@ python3 scripts/fetch_wikidata.py   # refresh Wikidata cross-check (rate-limited
 python3 scripts/build.py            # validate CSVs, write dataset.json / dataset.csv / docs/data.json
 python3 scripts/build.py --check    # fail if committed outputs differ from a fresh build
 python3 -m unittest discover -s tests
+node tests/score_travellers.mjs -v  # quiz scorecard: does each cited traveller get a recommended line?
 python3 -m http.server -d docs 8000 # preview at http://localhost:8000
 ```
 

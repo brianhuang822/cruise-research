@@ -1,9 +1,9 @@
 // Detailed mode: every filter, score weights, all sorts. Controls are static markup in index.html.
 import { $, html, mount } from '../dom.js';
 import { activeFilterCount } from '../engine.js';
-import { AMENITIES, PERKS, SEGMENTS, TIER_TYPES, fresh, store, toggleIn } from '../state.js';
+import { AMENITIES, noQuizRanking, PERKS, ranksByQuiz, SEGMENTS, TIER_TYPES, fresh, store, toggleIn } from '../state.js';
 import {
-  applyPreset, chipList, fareState, perkChips, presetChips, priceCell, rankSummary, regionOptions, scoreCell, staleBadge, typeLabel, weightSliders,
+  applyPreset, chipList, CRUISEPLUM, fareState, perkChips, presetChips, priceCell, rankSummary, regionOptions, scoreCell, staleBadge, typeLabel, weightSliders,
 } from './common.js';
 
 const PAGE = 60;
@@ -105,8 +105,7 @@ export function renderDetailed(items) {
   const s = store.state;
   const total = engine.data.rows.length;
   mount($('tally'), html`${items.length.toLocaleString('en-US')} cabin options<span>of ${total.toLocaleString('en-US')}</span>`);
-  const byCompass = Object.keys(s.compass).length > 0;
-  if (byCompass) mount($('d-rank-summary'), html`Ranked by your compass from Help me choose. <button type="button" class="link" id="d-clear-compass">Clear</button>`);
+  if (ranksByQuiz(s)) mount($('d-rank-summary'), html`Ranked by your answers from Help me choose. <button type="button" class="link" id="d-clear-compass">Clear</button>`);
   else $('d-rank-summary').textContent = s.sort === 'score' ? rankSummary(s.w, s.nice.length > 0) : '';
   const fares = fareState(engine.data);
   const priced = fares !== 'none';
@@ -114,7 +113,7 @@ export function renderDetailed(items) {
   const fc = activeFilterCount(s);
   $('filter-count').textContent = fc ? `${fc} active` : '';
   $('notice').hidden = fares === 'real';
-  if (fares === 'estimate') mount($('notice'), html`Prices marked ~ are estimates: a typical fare for each line and cabin type, plus your extras. For real fares on your dates, search <a href="https://www.cruiseplum.com/search" target="_blank" rel="noopener">CruisePlum →</a>`);
+  if (fares === 'estimate') mount($('notice'), html`Prices marked ~ are estimates: a typical fare for each line and cabin type, plus your extras. For real fares on your dates, search <a href="${CRUISEPLUM}" target="_blank" rel="noopener">CruisePlum →</a>`);
   else $('notice').textContent = "Fares aren't loaded yet. Each cabin shows its extra cost per night until they are.";
   $('price-hint').textContent = priced ? 'All-in per person per night for your trip settings.' : 'Works once fares are added.';
   if (!items.length) {
@@ -158,11 +157,11 @@ export function initDetailed(eng, rerender) {
   $('f-guests').onchange = (e) => store.set({ guests: num(e) });
   for (const id of ['u-include', 'u-exclude']) $(id).onchange = (e) => store.set({ unknowns: e.target.value });
   $('sort').onchange = (e) => store.set({ sort: e.target.value });
-  $('d-rank-summary').onclick = (e) => { if (e.target.id === 'd-clear-compass') store.set({ compass: {} }); };
+  $('d-rank-summary').onclick = (e) => { if (e.target.id === 'd-clear-compass') store.set(noQuizRanking()); };
   $('d-presets').onclick = (e) => {
     const b = e.target.closest('[data-preset]');
     if (!b) return;
-    store.set({ w: applyPreset(store.state.w, b.dataset.preset), sort: 'score', compass: {} });
+    store.set({ w: applyPreset(store.state.w, b.dataset.preset), sort: 'score', ...noQuizRanking() });
     $('sort').value = 'score';
     mount($('weights'), weightSliders(store.state.w, 'd', store.state.nice.length > 0));
   };

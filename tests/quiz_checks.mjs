@@ -2,10 +2,10 @@
 import fs from 'fs';
 import { gap } from '../docs/js/axes.js';
 import { createEngine, MISS_COST, sortItems } from '../docs/js/engine.js';
-import { fresh } from '../docs/js/state.js';
+import { fresh, noQuizRanking, ranksByQuiz } from '../docs/js/state.js';
 import { byShip } from '../docs/js/views/common.js';
 import { personaFor } from '../docs/js/views/persona.js';
-import { QUESTIONS, stateFromAnswers } from '../docs/js/views/wizard.js';
+import { answersFromParams, browseState, paramsFromAnswers, QUESTIONS, stateFromAnswers } from '../docs/js/views/questions.js';
 
 const data = JSON.parse(fs.readFileSync(new URL('../docs/data.json', import.meta.url), 'utf8'));
 const engine = createEngine(data);
@@ -44,7 +44,7 @@ for (const it of soft) {
 const sorted = sortItems([...soft], 'score');
 for (let i = 1; i < sorted.length; i++) {
   const [a, b] = [sorted[i - 1], sorted[i]];
-  if (a.ship === b.ship && a.score === b.score && a.priced.all_in != null && b.priced.all_in != null) {
+  if (a.ship === b.ship && a.rankScore === b.rankScore && a.priced.all_in != null && b.priced.all_in != null) {
     check('D48 tied cabins of a ship go cheaper first', a.priced.all_in <= b.priced.all_in, `${a.row.row_id} / ${b.row.row_id}`);
   }
 }
@@ -69,6 +69,15 @@ for (const [style, perStep, weight] of [['dressy', 20, 2], ['relaxed', 15, 1]]) 
   }
 }
 
+// D75: leaning grown-up (70 or more) counts that gap twice; below 70 it counts once.
+for (const [want, weight] of [[80, 2], [70, 2], [60, 1]]) {
+  for (const it of quiz({ compass: { adults: want, size: SIZE } })) {
+    if (it.ax.adults == null || it.ax.size == null) continue;
+    const expected = 100 - (gap('size', SIZE, it.ax.size) + weight * gap('adults', want, it.ax.adults)) / (1 + weight);
+    check(`D75 Adults ${want} counts ${weight}x`, Math.abs(it.score - expected) < 1e-6, `${it.row.row_id} ${it.score} vs ${expected}`);
+  }
+}
+
 // Answer mappings (D66, D70, D82, D83).
 const s1 = stateFromAnswers({ adults_only: 'mostly', vibe: 'lively' });
 check('D83 grown-up feel votes Adults 70', s1.compass.adults === 70, JSON.stringify(s1.compass));
@@ -76,13 +85,45 @@ check('D83 fun-not-wild votes nothing', s1.compass.action == null, JSON.stringif
 const s2 = stateFromAnswers({ wifi: 'free', style: 'smart' });
 check('D70 rather-included Wi-Fi is a preference, not a filter', s2.wifiPref === true && s2.wifiFree === false);
 check('D82 smart casual sets no style', s2.style == null);
-// The style question only shows once initWizard has seen dress codes in the data (D82), so test its answer directly.
+// The style question only shows once setupQuestions has seen dress codes in the data (D82), so test its answer directly.
 const styled = fresh();
 QUESTIONS.find((q) => q.id === 'style').apply('dressy', styled);
 check('D82 dress up sets the style', styled.style === 'dressy');
 const access = fresh();
 QUESTIONS.find((q) => q.id === 'access').apply('yes', access);
 check('D85 accessible cabin is an answer to score', access.amen.includes('accessible_cabins'));
+
+// D86: a cabin answer is the least that will do. A better cabin is never marked down for it, a lesser one always is.
+const LADDER = ['interior', 'oceanview', 'balcony', 'junior_suite', 'perk_class', 'suite', 'top_suite'];
+for (const [cabin, tooLow] of [['interior', []], ['oceanview', LADDER.slice(0, 1)], ['balcony', LADDER.slice(0, 2)], ['suite', LADDER.slice(0, 5)]]) {
+  for (const it of quiz(stateFromAnswers({ cabin }))) {
+    const missed = it.misses.some(([k]) => k === 'cabin');
+    check(`D86 "${cabin}" marks down only lesser cabins`, missed === tooLow.includes(it.row.tier_type), `${it.row.row_id} ${missed}`);
+  }
+}
+const plain = quiz(stateFromAnswers({ food: 'highlight' }));
+const inside = quiz(stateFromAnswers({ food: 'highlight', cabin: 'interior' }));
+check('D86 "Inside is fine" changes no score', plain.every((it, i) => it.row.row_id === inside[i].row.row_id && it.score === inside[i].score));
+
+// D86: every part of the quiz ranking is seen, and cleared, together.
+for (const part of [{ compass: { size: 10 } }, { style: 'dressy' }, { wifiPref: true }]) {
+  const s = { ...fresh(), ...part };
+  check('D86 quiz ranking is noticed', ranksByQuiz(s), JSON.stringify(part));
+  check('D86 clearing leaves no quiz ranking', !ranksByQuiz({ ...s, ...noQuizRanking() }), JSON.stringify(part));
+}
+
+// D86: "Browse" filters on budget, cabin and region only; a link carries the answers and ignores what it doesn't know.
+const all = { who: 'family', cabin_size: '4', access: 'yes', vibe: 'party', style: 'dressy', regions: ['Alaska', 'Australia & Pacific'], food: 'highlight', cabin: 'balcony',
+  drinks: 'alcohol', wifi: 'free', budget: '400', activities: ['pickleball'], kids: ['teen_club'], shares: ['RCL'] };
+const browse = browseState(all);
+const changed = Object.keys(browse).filter((k) => JSON.stringify(browse[k]) !== JSON.stringify(fresh()[k])).sort();
+check('D86 Browse carries only budget, cabin, region and price inputs', changed.join() === 'drinks,maxPrice,regions,tickers,types,wifi', changed.join());
+check('D86 Browse budget is a step on the Simple menu', browse.maxPrice === 400, String(browse.maxPrice));
+const shown = { ...all };
+if (!QUESTIONS.find((q) => q.id === 'style').show()) { delete shown.style; delete shown.access; }
+const link = new URLSearchParams(paramsFromAnswers(all));
+check('D86 a link brings back the same answers', JSON.stringify(answersFromParams(link)) === JSON.stringify(shown), link.toString());
+check('D86 a link ignores unknown answers', JSON.stringify(answersFromParams(new URLSearchParams('who=martians&cabin=balcony&zzz=1&regions=Moon,Alaska'))) === '{"regions":["Alaska"],"cabin":"balcony"}');
 
 if (failures.length) {
   console.error(`${failures.length} quiz check(s) failed:\n${[...new Set(failures)].slice(0, 20).join('\n')}`);

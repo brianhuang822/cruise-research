@@ -43,7 +43,8 @@ const siteUrl = () => (location.protocol.startsWith('http') && location.origin !
 function rankedLines(items) {
   const seen = new Map();
   for (const { it } of byShip(sortItems([...items], 'score'))) {
-    if (!seen.has(it.line.line_id)) seen.set(it.line.line_id, { ...it, fit: it.fit != null ? Math.round(it.score) : null });
+    // `leaning` keeps the fit before missed answers, so the line list can show the sum (D86).
+    if (!seen.has(it.line.line_id)) seen.set(it.line.line_id, { ...it, leaning: it.fit, fit: it.fit != null ? Math.round(it.score) : null });
   }
   return [...seen.values()];
 }
@@ -63,7 +64,7 @@ export function personaCard(items, compass, typeLabel) {
   const canShare = typeof navigator.share === 'function';
   return html`<section class="persona" aria-labelledby="persona-line">
     <p class="persona-kicker">Your kind of cruise is</p>
-    <h2 class="persona-line" id="persona-line">${best.line.name}</h2>
+    <h2 class="persona-line" id="persona-line" tabindex="-1">${best.line.name}</h2>
     <p class="persona-type">${name}</p>
     ${leans.length ? html`<ul class="persona-traits" aria-label="What you and this line share">${leans.slice(0, 3).map((l) => html`<li>${l.label}</li>`)}</ul>` : ''}
     <p class="persona-facts">${typeLabel(best.line.line_id)} · Best ship: ${best.ship.name}${best.fit != null ? ` · ${best.fit}% match` : ''}</p>

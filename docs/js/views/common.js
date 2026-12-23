@@ -1,7 +1,7 @@
 // Rendering pieces shared by all modes. Everything goes through html``, which escapes values.
 import { AXES } from '../axes.js';
 import { html } from '../dom.js';
-import { AMENITIES, METRICS, PERKS, store, TIER_TYPES } from '../state.js';
+import { AMENITIES, METRICS, PERKS, ranksByQuiz, store, TIER_TYPES } from '../state.js';
 
 export const fmt$ = (v) => (v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US'));
 export const fmt$2 = (v) => (v == null ? '—' : '$' + v.toFixed(2));
@@ -71,7 +71,7 @@ export function weightSliders(w, prefix, showNice = false) {
 const SHORT = { price: 'price', gt: 'ship size', newness: 'newness', space: 'space per guest', sqft: 'cabin size', dining: 'restaurants', cdc: 'cleanliness', nice: 'nice-to-haves' };
 export function rankSummary(w, hasNice = false) {
   const on = METRICS.filter(([k]) => w[k] > 0 && (k !== 'nice' || hasNice)).sort((a, b) => w[b[0]] - w[a[0]]);
-  return on.length ? `Ranked by ${on.map(([k]) => `${SHORT[k]} ×${w[k]}`).join(', ')}` : 'No ranking weights set; results are in default order';
+  return on.length ? `Ranked by ${on.map(([k]) => `${SHORT[k]} ×${w[k]}`).join(', ')}.` : 'No ranking weights set; results are in default order.';
 }
 
 export const chipList = (labels) => html`<div class="perks">${labels.map((p) => html`<span class="perk">${p}</span>`)}</div>`;
@@ -139,7 +139,7 @@ function estimateNote(row, data) {
 }
 
 // Prices are estimates for comparing lines (D57); real fares for given dates are one search away (D84).
-const CRUISEPLUM = 'https://www.cruiseplum.com/search';
+export const CRUISEPLUM = 'https://www.cruiseplum.com/search';
 export const fareCheck = (items) => (items.some((it) => it.priced.estimated)
   ? html`<p class="notice fare-check">Prices are estimates to compare lines, not quotes. For real fares on your dates, search <a href="${CRUISEPLUM}" target="_blank" rel="noopener">CruisePlum →</a></p>`
   : '');
@@ -200,24 +200,32 @@ function shipBlock(ship, line) {
   </div>`;
 }
 
-// With a compass set (D59), the breakdown compares the visitor with this cabin on each axis they set.
-function compassBreakdown(it, compass) {
+// What each evening-style answer and each dress code (0-3) reads like.
+const DRESS = ['no dress code', 'smart casual every night', 'one or two dress-up nights a week', 'formal and gala nights'];
+export const dressText = (line) => DRESS[line.formality] ?? 'no data';
+export const wifiText = (row) => (row.wifi_included === true ? 'included' : row.wifi_included === false ? 'not included' : 'no data');
+
+// When the quiz ranks (D59), the breakdown compares the visitor with this cabin on everything that counts toward the fit.
+function fitBreakdown(it, { compass, style, wifiPref }) {
   const set = AXES.filter(([k]) => compass[k] != null);
-  return html`<h3>Compass fit ${it.fit ?? '—'} (${it.used} of ${it.of} axes)</h3>
-    <dl>${set.map(([k, left, right]) => html`<dt>${left} ↔ ${right}</dt><dd>you ${compass[k]} · this ${it.ax[k] ?? unknown('no data, not counted as a match')}</dd>`)}</dl>`;
+  return html`<h3>Fit with your answers ${it.fit ?? '—'}</h3>
+    <dl>${style ? html`<dt>Evening dress</dt><dd>you ${style === 'dressy' ? 'dress up' : 'no dress code'} · this line ${dressText(it.line)}</dd>` : ''}
+      ${wifiPref ? html`<dt>Wi-Fi in the fare</dt><dd>you prefer it · ${wifiText(it.row)}</dd>` : ''}
+      ${set.map(([k, left, right]) => html`<dt>${left} ↔ ${right}</dt><dd>you ${compass[k]} · this ${it.ax[k] ?? unknown('no data, not counted as a match')}</dd>`)}</dl>`;
 }
 
 function aboutBlock(it, engine, state) {
   const { row, ship, line } = it;
   const tier = engine.TIERS[row.tier_id];
   const weights = state.w;
-  const scored = Object.keys(state.compass).length ? [] : METRICS.filter(([k]) => weights[k] > 0);
+  const byFit = ranksByQuiz(state);
+  const scored = byFit ? [] : METRICS.filter(([k]) => weights[k] > 0);
   const urls = [...new Set([...row.sources, ...ship.sources, ...line.sources])].map((id) => engine.data.sources[id]).filter(Boolean).sort();
   return html`<div>
-    ${Object.keys(state.compass).length ? compassBreakdown(it, state.compass) : ''}
+    ${byFit ? fitBreakdown(it, state) : ''}
     ${scored.length ? html`<h3>Score breakdown (${it.used} of ${it.of} measures)</h3>
       <dl>${scored.map(([k, label]) => html`<dt>${label}</dt><dd>${it.parts[k] == null ? unknown('no data') : `${Math.round(it.parts[k])}th pct`}</dd>`)}</dl>` : ''}
-    ${tier?.notes ? html`<h3 class="gap">Notes</h3><p>${tier.notes}</p>` : ''}
+    ${tier?.guest_note ? html`<h3 class="gap">Good to know</h3><p>${tier.guest_note}</p>` : ''}
     ${row.overridden.length ? html`<p class="hint">Different on this ship: ${row.overridden.join(', ').replace(/_/g, ' ')}.</p>` : ''}
     <details class="sources-fold"><summary>Sources (${urls.length}) · checked ${row.last_verified}</summary>
       <ul class="sources">${urls.map((u) => html`<li><a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 80)}</a></li>`)}</ul>
@@ -305,18 +313,17 @@ const PLAIN_TYPES = { interior: 'Inside', oceanview: 'Ocean view', balcony: 'Bal
 const cardTitle = (row) => PLAIN_TYPES[row.tier_type] ?? row.name.replace(/\s*\(.*\)\s*$/, '');
 
 // Why a card scores lower (D77): each answer it misses with its cost, then answers it has no data for.
-const CABIN = { interior: 'inside', oceanview: 'ocean-view', balcony: 'balcony', suite: 'suite' };
+const NO_CABIN = { oceanview: 'no window', balcony: 'no balcony', suite: 'not a suite' };
 const FEATURE = Object.fromEntries([...PERKS, ...AMENITIES, ['teen_club', 'Teen club']]);
 const feature = (key) => (FEATURE[key] ?? key.replace(/_/g, ' ')).toLowerCase();
 
-const withArticle = (word) => `${/^[aeiou]/.test(word) ? 'an' : 'a'} ${word}`;
 const KIND = { mainstream: 'mainstream lines', premium: 'premium lines', specialty_included: 'premium lines with every restaurant included', luxury: 'luxury lines' };
 
 function missText(name, state, line) {
   const [kind, key] = name.split(':');
   if (kind === 'perk' || kind === 'amen') return `no ${feature(key)}`;
   return {
-    segments: 'not a kind of line you picked', lines: `not a kind you picked (${KIND[line.kind] ?? 'this kind of line'})`, types: `not ${withArticle(CABIN[state.types[0]] ?? 'chosen')} cabin`,
+    segments: 'not a kind of line you picked', lines: `not a kind you picked (${KIND[line.kind] ?? 'this kind of line'})`, cabin: NO_CABIN[state.minCabin],
     regions: "doesn't sail where you picked", maxPrice: 'over your budget', minGt: 'ship too small', dining: 'restaurants not included',
     privRest: 'no suites-only restaurant', grat: 'tips not included', wifiFree: 'Wi-Fi not included', adults: 'not adults-only',
     guests: `cabins don't sleep ${state.guests}`,
@@ -326,7 +333,7 @@ function missText(name, state, line) {
 function unknownText(name) {
   const [kind, key] = name.split(':');
   if (kind === 'perk' || kind === 'amen') return feature(key);
-  return { regions: 'where it sails', maxPrice: 'the full price', guests: 'cabin size', adults: 'minimum age', privRest: 'a suites-only restaurant', dining: 'included dining', grat: 'tips', wifiFree: 'Wi-Fi' }[kind] ?? kind;
+  return { regions: 'where it sails', cabin: 'a balcony', maxPrice: 'the full price', guests: 'cabin size', adults: 'minimum age', privRest: 'a suites-only restaurant', dining: 'included dining', grat: 'tips', wifiFree: 'Wi-Fi' }[kind] ?? kind;
 }
 
 export function costNote(it, state = store.state) {

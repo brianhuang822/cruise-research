@@ -1,6 +1,6 @@
 // Filter, price and score every ship × tier row for a given state. Shared by all modes.
 import { allIn } from '../pricing.js';
-import { applyCompass, placeOnAxes } from './axes.js';
+import { applyCompass, percentileTable, placeOnAxes } from './axes.js';
 import { DINING_RANK, METRICS, PERKS } from './state.js';
 
 const PERK_KEYS = new Set(PERKS.map(([k]) => k));
@@ -9,9 +9,27 @@ export function createEngine(data) {
   const LINES = Object.fromEntries(data.lines.map((l) => [l.line_id, l]));
   const SHIPS = Object.fromEntries(data.ships.map((s) => [s.ship_id, s]));
   const TIERS = Object.fromEntries(data.tiers.map((t) => [t.tier_id, t]));
-  // Each line's quiz kind (D50), so a card can name the kind a visitor said they'd rather avoid (D77).
+  // Each line's quiz kind (D50), so a card can name the kind of a line the visitor didn't pick (D77, D78).
   for (const [kind, ids] of Object.entries(lineTypes(data))) for (const id of ids) LINES[id].kind = kind;
+  markBalconies(data.rows, SHIPS);
   return { data, LINES, SHIPS, TIERS, compute: (state, opts) => compute(data, LINES, SHIPS, state, opts) };
+}
+
+// Suites normally have a balcony. On a ship that sells window cabins but no balcony tier at all (SeaDream, Windstar's
+// sail ships) we can't assume that, so its suites are "unknown" for a balcony (D86).
+const BALCONY_TIERS = new Set(['balcony', 'junior_suite', 'perk_class']);
+function markBalconies(rows, SHIPS) {
+  const types = {};
+  for (const r of rows) (types[r.ship_id] ||= new Set()).add(r.tier_type);
+  for (const [id, t] of Object.entries(types)) SHIPS[id].suite_balcony = t.has('oceanview') && ![...BALCONY_TIERS].some((b) => t.has(b)) ? null : true;
+}
+
+// Quiz cabin answer (D86): "at least a window / a balcony / a suite". A better cabin than asked for is a match.
+function cabinCheck(min, row, ship) {
+  const suite = row.tier_type === 'suite' || row.tier_type === 'top_suite';
+  if (min === 'suite') return suite;
+  if (min === 'balcony') return suite ? ship.suite_balcony : BALCONY_TIERS.has(row.tier_type);
+  return row.tier_type !== 'interior';
 }
 
 const tri = (v) => (v == null ? null : !!v);
@@ -45,6 +63,7 @@ function filterChecks(state, row, line, ship, priced) {
   if (state.segments.length) checks.push(['segments', state.segments.includes(line.segment)]);
   if (state.lines.length) checks.push(['lines', state.lines.includes(row.line_id)]);
   if (state.types.length) checks.push(['types', state.types.includes(row.tier_type)]);
+  if (state.minCabin) checks.push(['cabin', cabinCheck(state.minCabin, row, ship)]);
   // Region (D58): any picked region; untagged ships are unknown, so they follow confirmed matches.
   if (state.regions.length) checks.push(['regions', known(ship.regions, (v) => v.some((r) => state.regions.includes(r)))]);
   if (state.maxPrice != null) checks.push(['maxPrice', withinBudget(priced, state.maxPrice)]);
@@ -77,20 +96,10 @@ function metricValue(key, row, ship, priced) {
 
 // Percentile rank (0–100) of each item's value among items that have one; ties share the midpoint.
 function percentiles(items, key) {
-  const vals = items.map((it) => it.m[key]).filter((v) => v != null).sort((a, b) => a - b);
-  const n = vals.length;
-  const out = new Map();
-  for (const it of items) {
-    const v = it.m[key];
-    if (v == null) continue;
-    if (n === 1) { out.set(it, 100); continue; }
-    const lo = vals.findIndex((x) => x >= v);
-    let hi = lo;
-    while (hi < n && vals[hi] === v) hi++;
-    const p = ((lo + (hi - lo - 1) / 2) / (n - 1)) * 100;
-    out.set(it, key === 'price' ? 100 - p : p);
-  }
-  return out;
+  const vals = items.map((it) => it.m[key]).filter((v) => v != null);
+  const table = percentileTable(vals, 100);
+  const flip = key === 'price' && vals.length > 1;
+  return new Map(items.filter((it) => it.m[key] != null).map((it) => [it, flip ? 100 - table.get(it.m[key]) : table.get(it.m[key])]));
 }
 
 function score(items, weights, hasNice) {
@@ -136,7 +145,8 @@ export const REGION_PENALTY = 20;
 // penalty instead (D65): a row that passes every filter on known data ranks above one that passes only because
 // a filtered value is unknown.
 export function sortItems(items, key) {
-  const val = (it) => (key === 'score' ? it.score : it.m[key]);
+  // Rank on the score before it is floored at 0, so cabins that all show 0% still go best first (D86).
+  const val = (it) => (key === 'score' ? it.rankScore ?? it.score : it.m[key]);
   const asc = SORT_ASC.has(key);
   return items.sort((a, b) => {
     if (key !== 'score' && !!a.misses?.length !== !!b.misses?.length) return a.misses?.length ? 1 : -1;
@@ -196,7 +206,8 @@ function compute(data, LINES, SHIPS, state, { soft = false } = {}) {
     const region = state.regions.length && it.ship.regions == null ? REGION_PENALTY : PARTIAL_PENALTY;
     it.unknownCost = it.partial ? (soft ? Math.min(region, MISS_COST) : region) : 0;
     it.penalty = it.misses.reduce((sum, [, c]) => sum + c, 0) + it.unknownCost;
-    it.score = Math.max(0, it.score - it.penalty);
+    it.rankScore = it.score - it.penalty;
+    it.score = Math.max(0, it.rankScore);
   }
   return sortItems(items, state.sort);
 }

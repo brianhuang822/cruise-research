@@ -47,20 +47,28 @@ export const AXES = [
     mean(VIP.map((k) => (line.segment === 'luxury' && row[k] === false && SHIP_WIDE.has(k) ? null : yes(row[k]))))])],
 ];
 
-// Percentile position (0-100) of each item on each axis, among all items; ties share the midpoint.
+// Percentile (0-100) of every distinct value in a list; ties share the midpoint. One pass over the sorted list, so
+// placing all cabins stays quick on a phone. A list of one gets `alone`.
+export function percentileTable(values, alone) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const n = sorted.length;
+  const table = new Map();
+  for (let lo = 0; lo < n;) {
+    let hi = lo;
+    while (hi < n && sorted[hi] === sorted[lo]) hi++;
+    table.set(sorted[lo], n === 1 ? alone : ((lo + (hi - lo - 1) / 2) / (n - 1)) * 100);
+    lo = hi;
+  }
+  return table;
+}
+
+// Percentile position (0-100) of each item on each axis, among all items.
 export function placeOnAxes(items) {
   for (const it of items) it.ax = {};
   for (const [key, , , value] of AXES) {
-    const vals = items.map((it) => [it, value(it)]).filter(([, v]) => v != null);
-    const sorted = vals.map(([, v]) => v).sort((a, b) => a - b);
-    const n = sorted.length;
-    for (const [it, v] of vals) {
-      const lo = sorted.findIndex((x) => x >= v);
-      let hi = lo;
-      while (hi < n && sorted[hi] === v) hi++;
-      it.ax[key] = n === 1 ? 50 : Math.round(((lo + (hi - lo - 1) / 2) / (n - 1)) * 100);
-    }
-    for (const it of items) if (!(key in it.ax)) it.ax[key] = null;
+    const vals = items.map((it) => value(it) ?? null);
+    const table = percentileTable(vals.filter((v) => v != null), 50);
+    items.forEach((it, i) => { it.ax[key] = vals[i] == null ? null : Math.round(table.get(vals[i])); });
   }
 }
 

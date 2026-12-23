@@ -35,6 +35,7 @@ export const DINING_RANK = { main_only: 0, some_specialty: 1, all: 2 };
 export const DEFAULTS = Object.freeze({
   nights: 7, tickers: [], drinks: 'none', wifi: false, dinners: 0,
   segments: [], lines: [], types: [], regions: [], maxPrice: null, minGt: 0, dining: 'any', privRest: false,
+  minCabin: null,  // quiz only (D86): the least cabin that will do; any better cabin counts as a match
   grat: false, wifiFree: false, wifiPref: false, style: null, adults: false, guests: 2, perks: [], amen: [], nice: [], unknowns: 'include', sort: 'score',
   compass: Object.freeze({}),  // D59: axis key -> 0-100, only for axes the visitor set
   w: Object.freeze(Object.fromEntries(METRICS.map(([k, , d]) => [k, d]))),
@@ -42,11 +43,21 @@ export const DEFAULTS = Object.freeze({
 
 export const fresh = () => structuredClone({ ...DEFAULTS, w: { ...DEFAULTS.w } });
 
+// The quiz ranks by more than the compass: evening style (D82) and the Wi-Fi preference (D74) count too. Anything that
+// asks "is the quiz ranking on?" or turns it off uses these two, so none of the three is left behind (D86).
+export const ranksByQuiz = (s) => Object.keys(s.compass).length > 0 || !!s.style || !!s.wifiPref;
+export const noQuizRanking = () => ({ compass: {}, style: null, wifiPref: false });
+
+// The quiz keeps its own state; Simple and Detailed share the other (D86), so filtering a list never rewrites a result.
+const side = (mode) => (mode === 'wizard' ? 'quiz' : 'browse');
+
 // One mutable store; views call store.set(...) and every subscriber re-renders.
 export const store = {
   state: fresh(),
   mode: DEFAULT_MODE,
   listeners: new Set(),
+  saved: {},  // the state of the side that isn't showing: { quiz } or { browse }
+  quizParams: null,  // set by the quiz: its answers as [name, value] pairs, so a link reopens the result
   set(patch) {
     Object.assign(this.state, patch);
     this.emit();
@@ -56,7 +67,12 @@ export const store = {
     this.emit();
   },
   setMode(mode) {
-    this.mode = MODES.includes(mode) ? mode : DEFAULT_MODE;
+    const next = MODES.includes(mode) ? mode : DEFAULT_MODE;
+    if (side(next) !== side(this.mode)) {
+      this.saved[side(this.mode)] = this.state;
+      this.state = this.saved[side(next)] ?? fresh();
+    }
+    this.mode = next;
     this.emit();
   },
   emit() {
@@ -67,6 +83,11 @@ export const store = {
 
 const LIST_KEYS = ['tickers', 'segments', 'lines', 'types', 'regions', 'perks', 'amen', 'nice'];
 const STRING_KEYS = ['drinks', 'dining', 'unknowns', 'sort', 'style'];
+// Values a link may carry for each of these; anything else keeps the default.
+const ALLOWED = {
+  drinks: ['none', 'soft', 'alcohol'], dining: ['any', 'some_specialty', 'all'], unknowns: ['include', 'exclude'],
+  sort: ['score', ...METRICS.map(([k]) => k)], style: ['dressy', 'relaxed'],
+};
 const NUMBER_KEYS = ['nights', 'dinners', 'minGt', 'guests'];
 const BOOL_KEYS = ['wifi', 'privRest', 'grat', 'wifiFree', 'wifiPref', 'adults'];
 
@@ -75,7 +96,7 @@ export function readUrl() {
   try { q = new URLSearchParams(location.search); } catch { return; }
   const s = fresh();
   for (const k of LIST_KEYS) if (q.has(k)) s[k] = q.get(k).split(',').filter(Boolean);
-  for (const k of STRING_KEYS) if (q.has(k)) s[k] = q.get(k);
+  for (const k of STRING_KEYS) if (ALLOWED[k].includes(q.get(k))) s[k] = q.get(k);
   for (const k of NUMBER_KEYS) if (q.has(k)) s[k] = Number(q.get(k)) || 0;
   for (const k of BOOL_KEYS) if (q.has(k)) s[k] = q.get(k) === '1';
   if (q.has('maxPrice')) s.maxPrice = Number(q.get('maxPrice')) || null;
@@ -95,6 +116,10 @@ export function readUrl() {
 
 export function urlFor(state, mode) {
   const q = new URLSearchParams();
+  if (mode === 'wizard' && store.quizParams) {
+    for (const [k, v] of store.quizParams(state)) q.set(k, v);
+    return location.pathname + (q.size ? `?${q}` : '');
+  }
   if (mode !== DEFAULT_MODE) q.set('mode', mode);
   for (const [k, v] of Object.entries(state)) {
     const d = DEFAULTS[k];

@@ -14,10 +14,10 @@ import sys
 import estimates
 from curated import ROOT, Errors, load_snapshot, load_table, parse_value
 from render import render
-from schema import AMENITY_COLUMNS, OVERRIDABLE_TIER_FIELDS, REGIONS, TABLES
+from schema import AMENITY_COLUMNS, OVERRIDABLE_TIER_FIELDS, REGIONS, SOURCE_COLUMNS, TABLES
 
 SCHEMA_VERSION = 1
-TIER_ROW_FIELDS = [k for k in TABLES["tiers"]["columns"] if k not in ("ships", "source_urls", "last_verified", "notes")]
+TIER_ROW_FIELDS = [k for k in TABLES["tiers"]["columns"] if k not in ("ships", "guest_note", *SOURCE_COLUMNS)]
 COVERAGE_ROW_FIELDS = [
     "gratuity_pppd", "drinks_included", "wifi_included", "specialty_meals_included", "included_dining",
     "private_restaurant", "private_lounge", "private_sundeck_pool", "laundry_perk", "butler", "concierge",

@@ -1,0 +1,598 @@
+{
+ "about": "Travellers with published expectations. A pick is right when the source lists recommend that line for this kind of trip. Expected lines were fixed before the first scoring run. Travellers marked holdout must never be used to tune the quiz. Floors sit one traveller below the first run (2026-12-23: open 83% first / 94% top three, holdout 71% / 100%).",
+ "floors": {
+  "open": {
+   "first": 77,
+   "top3": 88
+  },
+  "holdout": {
+   "first": 64,
+   "top3": 94
+  }
+ },
+ "sources": {
+  "tpg-seniors": {
+   "url": "https://thepointsguy.com/guide/best-cruises-seniors-baby-boomers",
+   "lines": [
+    "viking",
+    "windstar",
+    "azamara",
+    "holland-america",
+    "cunard",
+    "regent",
+    "oceania"
+   ]
+  },
+  "tpg-couples": {
+   "url": "https://www.thepointsguy.com/cruise/best-cruises-for-couples/",
+   "lines": [
+    "celebrity",
+    "seadream",
+    "paul-gauguin",
+    "virgin",
+    "holland-america",
+    "oceania",
+    "regent",
+    "silversea",
+    "viking"
+   ]
+  },
+  "tpg-party": {
+   "url": "https://thepointsguy.com/cruise/best-party-cruises/",
+   "lines": [
+    "margaritaville",
+    "virgin",
+    "carnival",
+    "msc",
+    "royal-caribbean",
+    "cunard"
+   ]
+  },
+  "tpg-alaska-families": {
+   "url": "https://thepointsguy.com/cruise/best-alaska-cruises-for-families/",
+   "lines": [
+    "royal-caribbean",
+    "disney",
+    "carnival",
+    "norwegian",
+    "princess"
+   ]
+  },
+  "tpg-alaska-couples": {
+   "url": "https://thepointsguy.com/cruise/best-alaska-cruises-for-couples",
+   "lines": [
+    "silversea",
+    "holland-america",
+    "princess",
+    "viking"
+   ]
+  },
+  "cr-access": {
+   "url": "https://wdwnt.com/2026/03/disney-cruise-line-ties-for-top-accessible-cruise-line/",
+   "lines": [
+    "disney",
+    "viking",
+    "celebrity",
+    "holland-america",
+    "oceania",
+    "princess",
+    "royal-caribbean"
+   ]
+  },
+  "formal-top5": {
+   "url": "https://www.cruisemummy.co.uk/cruise-lines-ranked-from-most-to-least-formal/",
+   "lines": [
+    "cunard",
+    "silversea",
+    "regent",
+    "crystal",
+    "seabourn"
+   ]
+  },
+  "casual-last7": {
+   "url": "https://www.cruisemummy.co.uk/cruise-lines-ranked-from-most-to-least-formal/",
+   "lines": [
+    "carnival",
+    "virgin",
+    "norwegian",
+    "disney",
+    "royal-caribbean",
+    "msc"
+   ]
+  },
+  "foodies": {
+   "url": "https://eatsleepcruise.com/best-cruise-lines-for-foodies/",
+   "lines": [
+    "silversea",
+    "crystal",
+    "explora",
+    "oceania",
+    "windstar",
+    "celebrity",
+    "holland-america",
+    "virgin",
+    "disney"
+   ]
+  },
+  "tpg-adults-only": {
+   "url": "https://thepointsguy.com/cruise/tpg-awards-2026-cruise-winners",
+   "lines": [
+    "viking",
+    "virgin"
+   ]
+  },
+  "nw-families": {
+   "url": "https://newsweek.com/best-cruise-lines-of-2027-ranked-for-families-seniors-and-young-adults-12795419",
+   "lines": [
+    "disney",
+    "royal-caribbean",
+    "carnival",
+    "norwegian"
+   ]
+  },
+  "nw-seniors": {
+   "url": "https://newsweek.com/best-cruise-lines-of-2027-ranked-for-families-seniors-and-young-adults-12795419",
+   "lines": [
+    "holland-america",
+    "viking",
+    "princess",
+    "oceania"
+   ]
+  },
+  "nw-quiet": {
+   "url": "https://newsweek.com/best-cruise-lines-of-2027-ranked-for-families-seniors-and-young-adults-12795419",
+   "lines": [
+    "virgin",
+    "viking",
+    "oceania",
+    "celebrity"
+   ]
+  },
+  "nw-young": {
+   "url": "https://newsweek.com/best-cruise-lines-of-2027-ranked-for-families-seniors-and-young-adults-12795419",
+   "lines": [
+    "virgin",
+    "carnival",
+    "royal-caribbean"
+   ]
+  },
+  "tpg-asia": {
+   "url": "https://thepointsguy.com/cruise/best-asia-cruises/",
+   "lines": [
+    "crystal",
+    "msc",
+    "viking",
+    "royal-caribbean",
+    "seabourn",
+    "princess",
+    "azamara",
+    "celebrity"
+   ]
+  },
+  "tpg-anz": {
+   "url": "https://thepointsguy.com/cruise/best-australia-and-new-zealand-cruises/",
+   "lines": [
+    "azamara",
+    "seabourn",
+    "holland-america",
+    "cunard",
+    "viking",
+    "princess",
+    "celebrity",
+    "norwegian"
+   ]
+  },
+  "tpg-carib-mega": {
+   "url": "https://thepointsguy.com/cruise/best-caribbean-cruises",
+   "lines": [
+    "royal-caribbean"
+   ]
+  },
+  "tpg-carib-family": {
+   "url": "https://thepointsguy.com/cruise/best-caribbean-cruises",
+   "lines": [
+    "disney"
+   ]
+  },
+  "tpg-carib-budget": {
+   "url": "https://thepointsguy.com/cruise/best-caribbean-cruises",
+   "lines": [
+    "carnival",
+    "margaritaville"
+   ]
+  },
+  "tpg-carib-luxury": {
+   "url": "https://thepointsguy.com/cruise/best-caribbean-cruises",
+   "lines": [
+    "seabourn"
+   ]
+  },
+  "tpg-carib-adults": {
+   "url": "https://thepointsguy.com/cruise/best-caribbean-cruises",
+   "lines": [
+    "virgin"
+   ]
+  },
+  "usn-luxury": {
+   "url": "https://www.laughingplace.com/disney-parks/disney-cruise-line-us-news-ranking-number-one/",
+   "lines": [
+    "explora"
+   ]
+  },
+  "cc-value-night": {
+   "url": "https://www.cruisecritic.com/awards/2026/ocean",
+   "lines": [
+    "virgin",
+    "celebrity",
+    "carnival"
+   ]
+  }
+ },
+ "travellers": [
+  {
+   "id": "family-young-caribbean",
+   "who": "Family with small children, Caribbean",
+   "answers": "who=family&cabin_size=4&vibe=lively&style=relaxed&focus=ship&regions=Caribbean&budget=400&kids=splash_area",
+   "sources": [
+    "nw-families",
+    "tpg-carib-family"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "family-teens-budget",
+   "who": "Family with teenagers on a budget",
+   "answers": "who=family&cabin_size=4&vibe=lively&style=relaxed&focus=ship&food=good&drinks=soft&budget=200&kids=water_slides,teen_club",
+   "sources": [
+    "nw-families"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "family-alaska",
+   "who": "Family to Alaska",
+   "answers": "who=family&cabin_size=4&vibe=lively&focus=both&regions=Alaska&cabin=balcony&budget=400",
+   "sources": [
+    "tpg-alaska-families"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "couple-alaska",
+   "who": "Couple to Alaska, calm ship",
+   "answers": "who=adults&adults_only=mostly&vibe=quiet&style=smart&focus=both&regions=Alaska&cabin=balcony&budget=400",
+   "sources": [
+    "tpg-alaska-couples"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "couple-alaska-splurge",
+   "who": "Couple splurging on Alaska",
+   "answers": "who=adults&adults_only=mostly&vibe=quiet&style=dressy&focus=ports&regions=Alaska&food=highlight&cabin=suite&drinks=alcohol&budget=top",
+   "sources": [
+    "tpg-alaska-couples"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "senior-calm",
+   "who": "Retired couple, calm ship, mid budget",
+   "answers": "who=adults&adults_only=mostly&vibe=quiet&style=smart&focus=both&food=good&cabin=balcony&budget=400",
+   "sources": [
+    "tpg-seniors",
+    "nw-seniors"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "senior-small-ship",
+   "who": "Retired couple, small ships and ports",
+   "answers": "who=adults&adults_only=yes&vibe=quiet&style=smart&focus=ports&food=highlight&cabin=balcony&wifi=free&budget=800",
+   "sources": [
+    "tpg-seniors",
+    "nw-seniors"
+   ],
+   "except": [
+    "princess"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "senior-thrifty",
+   "who": "Retired couple watching costs",
+   "answers": "who=adults&adults_only=mostly&vibe=quiet&style=smart&focus=both&food=good&cabin=oceanview&drinks=none&wifi=no&budget=200&motion=easily",
+   "sources": [
+    "tpg-seniors",
+    "nw-seniors"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "senior-med",
+   "who": "Retired couple, Mediterranean ports",
+   "answers": "who=adults&adults_only=mostly&vibe=quiet&style=smart&focus=ports&regions=Mediterranean&food=highlight&cabin=balcony&budget=800",
+   "sources": [
+    "tpg-seniors",
+    "nw-seniors"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "party-cheap",
+   "who": "Friends after a cheap party cruise",
+   "answers": "who=adults&adults_only=no&vibe=party&style=relaxed&focus=ship&regions=Caribbean&food=good&cabin=interior&drinks=alcohol&budget=200",
+   "sources": [
+    "tpg-party",
+    "nw-young"
+   ],
+   "except": [
+    "cunard"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "party-adults-only",
+   "who": "Friends, party, no kids at all",
+   "answers": "who=adults&adults_only=yes&vibe=party&style=relaxed&focus=ship&food=highlight&drinks=alcohol&budget=400",
+   "sources": [
+    "tpg-party",
+    "nw-young"
+   ],
+   "except": [
+    "cunard",
+    "carnival",
+    "msc",
+    "royal-caribbean"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "party-mid",
+   "who": "Friends, late nights, bigger budget",
+   "answers": "who=adults&adults_only=mostly&vibe=party&style=smart&focus=ship&food=good&cabin=balcony&drinks=alcohol&budget=400",
+   "sources": [
+    "tpg-party",
+    "nw-young"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "foodie-splurge",
+   "who": "Food lovers, money no object",
+   "answers": "who=adults&adults_only=mostly&vibe=quiet&style=dressy&food=highlight&cabin=suite&drinks=alcohol&wifi=free&budget=top",
+   "sources": [
+    "foodies"
+   ],
+   "except": [
+    "disney"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "foodie-mid",
+   "who": "Food lovers, mid budget",
+   "answers": "who=adults&adults_only=mostly&vibe=quiet&style=smart&focus=both&food=highlight&cabin=balcony&budget=400",
+   "sources": [
+    "foodies"
+   ],
+   "except": [
+    "disney"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "foodie-casual",
+   "who": "Food lovers, relaxed and fun",
+   "answers": "who=adults&adults_only=no&vibe=lively&style=relaxed&food=highlight&cabin=balcony&drinks=alcohol&budget=400",
+   "sources": [
+    "foodies"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "formal-classic",
+   "who": "Loves formal nights, mid budget",
+   "answers": "who=adults&adults_only=no&vibe=quiet&style=dressy&focus=both&food=good&cabin=balcony&budget=400",
+   "sources": [
+    "formal-top5"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "formal-luxury",
+   "who": "Loves formal nights, luxury",
+   "answers": "who=adults&adults_only=mostly&vibe=quiet&style=dressy&food=highlight&cabin=suite&drinks=alcohol&budget=top",
+   "sources": [
+    "formal-top5"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "formal-north-europe",
+   "who": "Ballroom evenings, Northern Europe",
+   "answers": "who=adults&adults_only=no&vibe=lively&style=dressy&focus=both&regions=Northern Europe&cabin=balcony&budget=400",
+   "sources": [
+    "formal-top5"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "casual-cheap",
+   "who": "No dress code, cheapest fun ship",
+   "answers": "who=adults&adults_only=no&vibe=lively&style=relaxed&focus=ship&regions=Caribbean&food=good&cabin=interior&budget=200",
+   "sources": [
+    "casual-last7",
+    "tpg-carib-budget"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "adults-only-calm",
+   "who": "Couple who want no kids and quiet",
+   "answers": "who=adults&adults_only=yes&vibe=quiet&style=smart&focus=both&cabin=balcony&budget=400",
+   "sources": [
+    "tpg-adults-only",
+    "nw-quiet"
+   ],
+   "except": [
+    "celebrity"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "couple-premium",
+   "who": "Couple, good food, lively but not wild",
+   "answers": "who=adults&adults_only=mostly&vibe=lively&style=smart&focus=both&food=highlight&cabin=balcony&drinks=alcohol&budget=400",
+   "sources": [
+    "tpg-couples"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "couple-luxury",
+   "who": "Couple on a relaxed luxury trip",
+   "answers": "who=adults&adults_only=mostly&vibe=quiet&style=relaxed&focus=ports&food=highlight&drinks=alcohol&budget=top",
+   "sources": [
+    "tpg-couples",
+    "usn-luxury"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "couple-south-pacific",
+   "who": "Couple to the South Pacific",
+   "answers": "who=adults&adults_only=mostly&vibe=quiet&style=relaxed&focus=ports&regions=Australia & Pacific&food=highlight&cabin=balcony&budget=800",
+   "sources": [
+    "tpg-anz",
+    "tpg-couples"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "asia-ports",
+   "who": "Couple touring Asia for the ports",
+   "answers": "who=adults&adults_only=mostly&vibe=quiet&style=smart&focus=ports&regions=Asia&cabin=balcony&budget=800",
+   "sources": [
+    "tpg-asia"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "asia-fun",
+   "who": "Cheap, fun ship in Asia",
+   "answers": "who=adults&adults_only=no&vibe=lively&style=relaxed&focus=ship&regions=Asia&food=good&budget=200",
+   "sources": [
+    "tpg-asia"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "australia-classic",
+   "who": "Couple to Australia and New Zealand",
+   "answers": "who=adults&adults_only=mostly&vibe=quiet&style=smart&focus=both&regions=Australia & Pacific&cabin=balcony&budget=400",
+   "sources": [
+    "tpg-anz"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "caribbean-luxury",
+   "who": "Luxury Caribbean",
+   "answers": "who=adults&adults_only=mostly&vibe=quiet&style=smart&focus=ports&regions=Caribbean&food=highlight&cabin=suite&drinks=alcohol&budget=top",
+   "sources": [
+    "tpg-carib-luxury",
+    "usn-luxury"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "caribbean-megaship",
+   "who": "Biggest, busiest Caribbean ship",
+   "answers": "who=adults&adults_only=no&vibe=lively&style=relaxed&focus=ship&regions=Caribbean&cabin=balcony&budget=400&activities=pickleball,new_ship",
+   "sources": [
+    "tpg-carib-mega"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "caribbean-budget",
+   "who": "Cheap Caribbean first cruise",
+   "answers": "who=adults&adults_only=no&vibe=lively&style=relaxed&focus=both&regions=Caribbean&food=good&drinks=alcohol&budget=200",
+   "sources": [
+    "tpg-carib-budget"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "caribbean-adults-only",
+   "who": "Caribbean without children",
+   "answers": "who=adults&adults_only=yes&vibe=lively&style=relaxed&focus=both&regions=Caribbean&cabin=balcony&budget=400",
+   "sources": [
+    "tpg-carib-adults"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "access-family",
+   "who": "Family needing an accessible cabin",
+   "answers": "who=family&cabin_size=4&access=yes&vibe=lively&focus=ship&regions=Caribbean&budget=400",
+   "sources": [
+    "cr-access"
+   ],
+   "except": [
+    "viking",
+    "oceania"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "access-couple",
+   "who": "Couple needing an accessible cabin",
+   "answers": "who=adults&access=yes&adults_only=mostly&vibe=quiet&style=smart&focus=both&cabin=oceanview&budget=400",
+   "sources": [
+    "cr-access"
+   ],
+   "except": [
+    "disney"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "access-med",
+   "who": "Accessible cabin, Mediterranean ports",
+   "answers": "who=adults&access=yes&adults_only=mostly&vibe=quiet&style=smart&focus=ports&regions=Mediterranean&food=highlight&cabin=balcony&budget=800",
+   "sources": [
+    "cr-access"
+   ],
+   "except": [
+    "disney"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "value-couple",
+   "who": "Couple after the most included for the money",
+   "answers": "who=adults&adults_only=mostly&vibe=lively&style=relaxed&food=highlight&cabin=balcony&wifi=free&budget=400",
+   "sources": [
+    "cc-value-night"
+   ],
+   "except": [
+    "carnival"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "nightlife-food",
+   "who": "Late nights and great food",
+   "answers": "who=adults&adults_only=mostly&vibe=party&style=smart&food=highlight&drinks=alcohol&wifi=free&budget=400",
+   "sources": [
+    "cc-value-night"
+   ],
+   "except": [
+    "carnival"
+   ],
+   "holdout": false
+  }
+ ]
+}

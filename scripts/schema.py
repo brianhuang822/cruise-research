@@ -127,6 +127,7 @@ TABLES = {
             "sqft_max": ("int", None),
             "max_guests": ("int", None),
             "ships": ("ships", REQUIRED),
+            "guest_note": ("text", None),  # shown to visitors; `notes` is research and never published to the site
             **SOURCE_COLUMNS,
         },
     },
@@ -255,5 +256,5 @@ RANGES = {
 OVERRIDABLE_TIER_FIELDS = {
     k: v
     for k, v in TABLES["tiers"]["columns"].items()
-    if k not in ("tier_id", "line_id", "name", "tier_type", "rank", "ships", "source_urls", "last_verified", "notes")
+    if k not in ("tier_id", "line_id", "name", "tier_type", "rank", "ships", "guest_note", *SOURCE_COLUMNS)
 }

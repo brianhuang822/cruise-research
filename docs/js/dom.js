@@ -21,6 +21,25 @@ export function html(strings, ...values) {
 }
 
 const fragment = (markup) => document.createRange().createContextualFragment(part(markup));
-export const mount = (el, markup) => el.replaceChildren(fragment(markup));
+
+// Re-rendering replaces the focused control, which drops keyboard and screen-reader users at the top of the page. Find
+// the same control in the new markup, by its id or the data attribute that names it, and focus it again (D86).
+const FOCUS_KEYS = ['cmp', 'any', 'axis', 'edit', 'preset', 'v', 'weight'];
+function focusKey(el) {
+  const a = document.activeElement;
+  if (!a || a === el || !el.contains?.(a)) return null;
+  if (a.id) return `#${CSS.escape(a.id)}`;
+  const line = a.closest('details[data-line]');
+  if (a.matches('summary') && line) return `details[data-line="${CSS.escape(line.dataset.line)}"] > summary`;
+  const parts = [...FOCUS_KEYS, 'level'].filter((k) => a.dataset[k] != null).map((k) => `[data-${k}="${CSS.escape(a.dataset[k])}"]`);
+  return parts.length ? parts.join('') : null;
+}
+
+export function mount(el, markup) {
+  const key = focusKey(el);
+  el.replaceChildren(fragment(markup));
+  if (key) el.querySelector(key)?.focus({ preventScroll: true });
+}
+
 export const append = (el, markup) => el.append(fragment(markup));
 export const $ = (id) => document.getElementById(id);

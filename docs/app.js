@@ -1,16 +1,16 @@
 // Bootstrap: load the dataset, pick the mode from the URL, and re-render the active view on every change.
 import { $, append, html, mount } from './js/dom.js';
 import { createEngine } from './js/engine.js';
-import { MODES, readUrl, store, urlFor } from './js/state.js';
+import { MODES, noQuizRanking, readUrl, store, urlFor } from './js/state.js';
 import { detailHtml, otherCabinsHtml } from './js/views/common.js';
 import { initDetailed, onDetailedShow, renderDetailed } from './js/views/detailed.js';
 import { initSimple, onSimpleShow, renderSimple } from './js/views/simple.js';
-import { initWizard, onWizardShow, renderWizard } from './js/views/wizard.js';
+import { initWizard, onResults, renderWizard } from './js/views/wizard.js';
 
 const VIEWS = {
   simple: { el: 'mode-simple', show: onSimpleShow, render: renderSimple },
   detailed: { el: 'mode-detailed', show: onDetailedShow, render: renderDetailed },
-  wizard: { el: 'mode-wizard', show: onWizardShow, render: renderWizard },
+  wizard: { el: 'mode-wizard', show: () => {}, render: renderWizard, idle: () => !onResults() },
 };
 
 let engine;
@@ -30,7 +30,8 @@ function render() {
     VIEWS[mode].show();
   }
   // The quiz scores every answer instead of filtering (D77); Simple and Detailed filter.
-  items = engine.compute(store.state, { soft: mode === 'wizard' });
+  // Nothing is scored while a question is showing, so answering stays quick on a phone (D86).
+  items = VIEWS[mode].idle?.() ? [] : engine.compute(store.state, { soft: mode === 'wizard' });
   VIEWS[mode].render(items);
 }
 
@@ -60,8 +61,8 @@ function bindShell() {
   document.addEventListener('change', (e) => {
     const k = e.target.dataset?.weight;
     if (!k) return;
-    // Moving a weight means the visitor wants weights, so it clears a compass from the quiz (D59).
-    store.set({ w: { ...store.state.w, [k]: Number(e.target.value) }, compass: {} });
+    // Moving a weight means the visitor wants weights, so it clears the quiz's ranking (D59).
+    store.set({ w: { ...store.state.w, [k]: Number(e.target.value) }, ...noQuizRanking() });
   });
   // Fill a result's detail panel the first time it opens.
   document.addEventListener('toggle', (e) => {

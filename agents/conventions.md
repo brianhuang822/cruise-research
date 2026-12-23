@@ -4,7 +4,7 @@
 
 - **Source of truth:** `data/curated/*.csv`. Column types and rules are in `scripts/schema.py`; `build.py` rejects anything that doesn't fit.
 - **Unknown ≠ No.** Booleans are `1` / `0` / blank. Enums are a listed value or blank. Blank always means unknown.
-- **Every fact row has `source_urls` (`;`-separated) and `last_verified` (YYYY-MM-DD).** Put conflicts and judgement calls in `notes`.
+- **Every fact row has `source_urls` (`;`-separated) and `last_verified` (YYYY-MM-DD).** Put conflicts and judgement calls in `notes`; they are research only and never reach the site. Text for visitors goes in `tiers.csv` `guest_note` (D86).
 - **Source priority:** 1) the line's official pages; 2) parent-company investor-relations pages; 3) CDC Vessel Sanitation Program; 4) Wikipedia/Wikidata (specs only); 5) trade press (Cruise Critic news, Travel Market Report) for change dates; 6) blogs and forums as leads only, never the sole source for a perk.
 - **Thermal suite (D80):** a free sauna or steam room counts; `thermal_suite` = included (some thermal facility free to all) / paid (only a paid one) / none.
 - **Wider sources for blanks (D79):** where official pages are silent or block reading, reputable third-party ship pages and reviews (Cruise Critic ship reviews and fact pages, CruiseMapper, cruisedeckplans.com, The Points Guy, Cruise Hive, long-running ship-by-ship guides with photos) may source ship features and cabin facts; the note starts "third-party: <site>" so it can be upgraded later. Blogs and forums stay leads only, and a perk still never rests on a blog alone.
@@ -28,10 +28,11 @@
 - Python 3.11+ standard library only for scripts (pandas is fine in throwaway analysis, not in the pipeline).
 - `docs/pricing.js` is the pricing engine; `scripts/pricing.py` must stay in step (parity test).
 - Front-end markup goes through the auto-escaping `html` template in `docs/js/dom.js`; `mount`/`append` are the only DOM sinks. No direct `innerHTML`.
-- All modes share `docs/js/state.js` (state + URL) and `docs/js/engine.js` (filter, score, sort). A mode only renders.
+- All modes share `docs/js/state.js` (state + URL) and `docs/js/engine.js` (filter, score, sort). A mode only renders. The quiz has its own state; Simple and Detailed share the other (D86).
 - Keep files under ~400 lines and functions under ~80 (aislop limits).
 - Pin third-party tool versions to releases at least two weeks old.
 - Install downloaded tools into the scratchpad with `--ignore-scripts`; read before running.
+- **Quiz changes:** run `node tests/score_travellers.mjs -v` before and after. Tune only on travellers without `holdout`, and report both numbers (D87).
 
 ## Copy (site text)
 
