@@ -125,10 +125,17 @@ function styleGap(style, line) {
   return style === 'dressy' ? (3 - f) * 20 : f * 15;
 }
 
+// "Lively and late" (D88), also its own term: the line's sourced late-night scene. It used to be scored by deck
+// attractions and ship size, which can't tell a party ship from a quiet one with a sports court.
+const NIGHT_GAP = { lively: 0, mixed: 25, quiet: 50 };
+const nightGap = (line) => NIGHT_GAP[line.nightlife] ?? UNKNOWN_GAP;
+// Counted twice, like "dress up" (D83): one term among about six was too weak to keep quiet lines off a party-goer's card.
+const LATE_COUNTS = 2;
+
 // Replace the weighted score with compass fit when the visitor has set at least one axis or a quiz preference.
-export function applyCompass(items, compass, { wifiPref = false, style = null } = {}) {
+export function applyCompass(items, compass, { wifiPref = false, style = null, lateNights = false } = {}) {
   const keys = AXES.map(([k]) => k).filter((k) => compass[k] != null);
-  if (!keys.length && !wifiPref && !style) return false;
+  if (!keys.length && !wifiPref && !style && !lateNights) return false;
   setLeans(items, compass);
   // A visitor who leans grown-up (70+) has said it plainly, so that gap counts twice and size and action alone can't
   // outvote it (D75, amends D59's equal axes).
@@ -137,7 +144,8 @@ export function applyCompass(items, compass, { wifiPref = false, style = null } 
     // Rank on the exact fit and show it rounded, so rounding doesn't make ties that the cheaper cabin then wins.
     // "Dress up" counts twice (D83): one term among about six was too weak to pull a dressy traveller off a casual ship.
     const styleTerms = style ? Array(style === 'dressy' ? 2 : 1).fill(styleGap(style, it.line)) : [];
-    const prefs = [...(wifiPref ? [wifiGap(it.row)] : []), ...styleTerms];
+    const nightTerms = lateNights ? Array(LATE_COUNTS).fill(nightGap(it.line)) : [];
+    const prefs = [...(wifiPref ? [wifiGap(it.row)] : []), ...styleTerms, ...nightTerms];
     it.score = 100 - mean([...counted.map((k) => gap(k, compass[k], it.ax[k])), ...prefs]);
     it.fit = Math.round(it.score);
     it.used = keys.filter((k) => it.ax[k] != null).length;

@@ -1,13 +1,13 @@
 {
- "about": "Travellers with published expectations. A pick is right when the source lists recommend that line for this kind of trip. Expected lines were fixed before the first scoring run. Travellers marked holdout must never be used to tune the quiz. Floors sit one traveller below the first run (2026-12-23: open 83% first / 94% top three, holdout 71% / 100%).",
+ "about": "Travellers with published expectations. A pick is right when the source lists recommend that line for this kind of trip. Expected lines were fixed before the first scoring run. Travellers marked holdout must never be used to tune the quiz. Floors sit one traveller below the last accepted run (2026-12-24, D88: open 91% first / 95% top three, holdout 81% / 100%).",
  "floors": {
   "open": {
-   "first": 77,
-   "top3": 88
+   "first": 86,
+   "top3": 91
   },
   "holdout": {
-   "first": 64,
-   "top3": 94
+   "first": 76,
+   "top3": 95
   }
  },
  "sources": {
@@ -225,6 +225,37 @@
     "virgin",
     "celebrity",
     "carnival"
+   ]
+  },
+  "cm-party": {
+   "url": "https://www.cruisemummy.co.uk/party-cruises/",
+   "lines": [
+    "virgin",
+    "carnival",
+    "royal-caribbean",
+    "norwegian",
+    "celebrity"
+   ]
+  },
+  "cb-party": {
+   "url": "https://www.cruisebound.com/articles/what-are-the-best-party-cruises",
+   "lines": [
+    "carnival",
+    "royal-caribbean",
+    "virgin",
+    "msc"
+   ]
+  },
+  "oyster-party": {
+   "url": "https://www.oyster.com/articles/best-party-cruise-ships/",
+   "lines": [
+    "carnival",
+    "norwegian",
+    "royal-caribbean",
+    "disney",
+    "cunard",
+    "virgin",
+    "msc"
    ]
   }
  },
@@ -593,6 +624,107 @@
     "carnival"
    ],
    "holdout": false
+  },
+  {
+   "id": "party-grownup-balcony",
+   "who": "Couple, late nights in the Caribbean, not many kids",
+   "answers": "who=adults&adults_only=mostly&vibe=party&style=relaxed&focus=ship&regions=Caribbean&cabin=balcony&drinks=alcohol&budget=400",
+   "sources": [
+    "cm-party",
+    "cb-party"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "party-grownup-thrifty",
+   "who": "Couple, late nights on a budget, not many kids",
+   "answers": "who=adults&adults_only=mostly&vibe=party&style=smart&focus=both&food=good&cabin=oceanview&drinks=alcohol&budget=200",
+   "sources": [
+    "cm-party",
+    "cb-party",
+    "oyster-party"
+   ],
+   "except": [
+    "disney"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "party-med",
+   "who": "Friends, late nights in the Mediterranean",
+   "answers": "who=adults&adults_only=no&vibe=party&style=smart&focus=both&regions=Mediterranean&drinks=alcohol&budget=400",
+   "sources": [
+    "cm-party",
+    "cb-party",
+    "oyster-party"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "party-foodie-adults",
+   "who": "Couple, no kids, late nights, great food, bigger budget",
+   "answers": "who=adults&adults_only=yes&vibe=party&style=smart&food=highlight&cabin=balcony&drinks=alcohol&wifi=free&budget=800",
+   "sources": [
+    "cm-party",
+    "cb-party",
+    "tpg-party"
+   ],
+   "except": [
+    "carnival",
+    "royal-caribbean",
+    "norwegian",
+    "celebrity",
+    "msc",
+    "margaritaville",
+    "cunard"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "party-suite",
+   "who": "Friends, late nights from a suite",
+   "answers": "who=adults&adults_only=no&vibe=party&style=relaxed&focus=ship&cabin=suite&drinks=alcohol&budget=800",
+   "sources": [
+    "cm-party",
+    "cb-party",
+    "oyster-party"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "party-dressy",
+   "who": "Loves dressing up and staying out late",
+   "answers": "who=adults&adults_only=no&vibe=party&style=dressy&focus=both&cabin=balcony&drinks=alcohol&budget=400",
+   "sources": [
+    "tpg-party",
+    "oyster-party"
+   ],
+   "holdout": true
+  },
+  {
+   "id": "party-ports",
+   "who": "Couple, late nights but there for the ports",
+   "answers": "who=adults&adults_only=mostly&vibe=party&style=relaxed&focus=ports&food=highlight&cabin=balcony&budget=800",
+   "sources": [
+    "cm-party",
+    "cb-party",
+    "tpg-party"
+   ],
+   "except": [
+    "cunard"
+   ],
+   "holdout": false
+  },
+  {
+   "id": "party-inside",
+   "who": "Friends in the cheapest cabin, seasick easily",
+   "answers": "who=adults&adults_only=no&vibe=party&style=relaxed&food=good&cabin=interior&drinks=soft&budget=200&motion=easily",
+   "sources": [
+    "cm-party",
+    "cb-party",
+    "oyster-party"
+   ],
+   "holdout": true
   }
  ]
 }

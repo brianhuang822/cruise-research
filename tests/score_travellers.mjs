@@ -21,7 +21,7 @@ function score(t) {
   const expected = new Set(t.sources.flatMap((s) => sources[s].lines).filter((l) => !(t.except ?? []).includes(l)));
   for (const l of expected) if (!lineIds.has(l)) throw new Error(`${t.id}: unknown line ${l}`);
   const state = { ...stateFromAnswers(answers), sort: 'score' };
-  const { best, rest } = personaFor(engine.compute(state, { soft: true }), state.compass);
+  const { best, rest } = personaFor(engine.compute(state, { soft: true }), state);
   const picks = [best, ...rest].slice(0, 3);
   return { t, expected, picks, first: expected.has(best.line.line_id), top3: picks.some((p) => expected.has(p.line.line_id)), chance: expected.size / lineIds.size };
 }

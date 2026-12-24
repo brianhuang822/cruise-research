@@ -51,7 +51,7 @@ for (let i = 1; i < sorted.length; i++) {
 
 // D63/D69: the result card's line is the first ship of the ranked list, with the same % it is ranked by.
 const items = quiz({ compass: { adults: 80, size: 15 }, wifiPref: true });
-const { best } = personaFor(items, { adults: 80, size: 15 });
+const { best } = personaFor(items, { compass: { adults: 80, size: 15 } });
 const first = byShip(sortItems([...items], 'score'))[0].it;
 check('D69 card line = first ship line', best.line.line_id === first.line.line_id);
 check('D69 card % = ranked score', best.fit === Math.round(first.score));
@@ -68,6 +68,19 @@ for (const [style, perStep, weight] of [['dressy', 20, 2], ['relaxed', 15, 1]]) 
     check(`D82/D83 ${style} weighting`, Math.abs(it.score - expected) < 1e-6, `${it.row.row_id} ${it.score} vs ${expected}`);
   }
 }
+
+// D88: "lively and late" is scored on the line's nightlife, counted twice, and votes for nothing on the compass.
+const NIGHT = { lively: 0, mixed: 25, quiet: 50 };
+for (const it of quiz({ lateNights: true, compass: { size: SIZE } })) {
+  if (it.ax.size == null) continue;
+  const expected = 100 - (gap('size', SIZE, it.ax.size) + 2 * (NIGHT[it.line.nightlife] ?? 25)) / 3;
+  check('D88 late nights weighting', Math.abs(it.score - expected) < 1e-6, `${it.row.row_id} ${it.score} vs ${expected}`);
+}
+const late = stateFromAnswers({ vibe: 'party' });
+check('D88 lively and late sets late nights only', late.lateNights === true && !Object.keys(late.compass).length, JSON.stringify(late.compass));
+const owl = { ...fresh(), sort: 'score', ...stateFromAnswers({ vibe: 'party', food: 'highlight' }) };
+const owlCard = personaFor(quiz(owl), owl);
+check('D88 a night owl gets a lively line and the name', owlCard.best.line.nightlife === 'lively' && owlCard.name.endsWith('Night Owl'), `${owlCard.best.line.line_id} ${owlCard.name}`);
 
 // D75: leaning grown-up (70 or more) counts that gap twice; below 70 it counts once.
 for (const [want, weight] of [[80, 2], [70, 2], [60, 1]]) {
@@ -106,7 +119,7 @@ const inside = quiz(stateFromAnswers({ food: 'highlight', cabin: 'interior' }));
 check('D86 "Inside is fine" changes no score', plain.every((it, i) => it.row.row_id === inside[i].row.row_id && it.score === inside[i].score));
 
 // D86: every part of the quiz ranking is seen, and cleared, together.
-for (const part of [{ compass: { size: 10 } }, { style: 'dressy' }, { wifiPref: true }]) {
+for (const part of [{ compass: { size: 10 } }, { style: 'dressy' }, { lateNights: true }, { wifiPref: true }]) {
   const s = { ...fresh(), ...part };
   check('D86 quiz ranking is noticed', ranksByQuiz(s), JSON.stringify(part));
   check('D86 clearing leaves no quiz ranking', !ranksByQuiz({ ...s, ...noQuizRanking() }), JSON.stringify(part));

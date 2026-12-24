@@ -36,17 +36,17 @@ export const DEFAULTS = Object.freeze({
   nights: 7, tickers: [], drinks: 'none', wifi: false, dinners: 0,
   segments: [], lines: [], types: [], regions: [], maxPrice: null, minGt: 0, dining: 'any', privRest: false,
   minCabin: null,  // quiz only (D86): the least cabin that will do; any better cabin counts as a match
-  grat: false, wifiFree: false, wifiPref: false, style: null, adults: false, guests: 2, perks: [], amen: [], nice: [], unknowns: 'include', sort: 'score',
+  grat: false, wifiFree: false, wifiPref: false, style: null, lateNights: false, adults: false, guests: 2, perks: [], amen: [], nice: [], unknowns: 'include', sort: 'score',
   compass: Object.freeze({}),  // D59: axis key -> 0-100, only for axes the visitor set
   w: Object.freeze(Object.fromEntries(METRICS.map(([k, , d]) => [k, d]))),
 });
 
 export const fresh = () => structuredClone({ ...DEFAULTS, w: { ...DEFAULTS.w } });
 
-// The quiz ranks by more than the compass: evening style (D82) and the Wi-Fi preference (D74) count too. Anything that
-// asks "is the quiz ranking on?" or turns it off uses these two, so none of the three is left behind (D86).
-export const ranksByQuiz = (s) => Object.keys(s.compass).length > 0 || !!s.style || !!s.wifiPref;
-export const noQuizRanking = () => ({ compass: {}, style: null, wifiPref: false });
+// The quiz ranks by more than the compass: evening style (D82), late nights (D88) and the Wi-Fi preference (D74) count
+// too. Anything that asks "is the quiz ranking on?" or turns it off uses these two, so none is left behind (D86).
+export const ranksByQuiz = (s) => Object.keys(s.compass).length > 0 || !!s.style || !!s.lateNights || !!s.wifiPref;
+export const noQuizRanking = () => ({ compass: {}, style: null, lateNights: false, wifiPref: false });
 
 // The quiz keeps its own state; Simple and Detailed share the other (D86), so filtering a list never rewrites a result.
 const side = (mode) => (mode === 'wizard' ? 'quiz' : 'browse');
@@ -89,7 +89,7 @@ const ALLOWED = {
   sort: ['score', ...METRICS.map(([k]) => k)], style: ['dressy', 'relaxed'],
 };
 const NUMBER_KEYS = ['nights', 'dinners', 'minGt', 'guests'];
-const BOOL_KEYS = ['wifi', 'privRest', 'grat', 'wifiFree', 'wifiPref', 'adults'];
+const BOOL_KEYS = ['wifi', 'privRest', 'grat', 'wifiFree', 'wifiPref', 'lateNights', 'adults'];
 
 export function readUrl() {
   let q;

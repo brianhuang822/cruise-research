@@ -37,9 +37,11 @@ export const QUESTIONS = [
   { id: 'vibe', title: 'What should the ship feel like?', options: [
       ['party', 'Lively and late: pool parties, bars, nightlife'], ['lively', 'Fun, but not wild'],
       ['quiet', 'Calm and grown-up: talks, wine, early nights']],
-    apply: () => {},
+    // D88: "lively and late" is about the evenings, so it is scored on the line's nightlife. How much there is to do on
+    // deck, and a big ship, are the next question but one.
+    apply: (a, s) => { s.lateNights = a === 'party'; },
     // D83: "fun, but not wild" votes nothing; as Action 65 it made the middle a sharp target that a few ships hit exactly.
-    axes: (a, ans) => ({ party: { action: 90, size: 75 }, quiet: { action: 10, ...(ans.who === 'family' ? {} : { adults: 80 }) } })[a] ?? {} },
+    axes: (a, ans) => ({ quiet: { action: 10, ...(ans.who === 'family' ? {} : { adults: 80 }) } })[a] ?? {} },
   // D82: evening style is a quiz-only preference scored against each line's dress code (0-3), not a compass axis.
   { id: 'style', title: "What's your style in the evening?", show: () => HAS_DRESS_CODES, options: [
       ['dressy', 'Dress up: formal nights, ballroom, classic elegance'], ['smart', 'Smart casual is fine'],

@@ -198,7 +198,7 @@ function compute(data, LINES, SHIPS, state, { soft = false } = {}) {
     items.push(it);
   }
   score(items, state.w, state.nice.length > 0);
-  applyCompass(items, state.compass, { wifiPref: state.wifiPref, style: state.style });
+  applyCompass(items, state.compass, { wifiPref: state.wifiPref, style: state.style, lateNights: state.lateNights });
   // Best match (D65, amends D52): a row that passes only because some data is missing loses points instead of
   // ranking below every confirmed row, so thinly researched ships can still win when they fit much better.
   for (const it of items) {

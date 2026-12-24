@@ -203,13 +203,16 @@ function shipBlock(ship, line) {
 // What each evening-style answer and each dress code (0-3) reads like.
 const DRESS = ['no dress code', 'smart casual every night', 'one or two dress-up nights a week', 'formal and gala nights'];
 export const dressText = (line) => DRESS[line.formality] ?? 'no data';
+const NIGHTS = { lively: 'lively, open late', mixed: 'some late nights', quiet: 'quiet evenings' };
+export const nightText = (line) => NIGHTS[line.nightlife] ?? 'no data';
 export const wifiText = (row) => (row.wifi_included === true ? 'included' : row.wifi_included === false ? 'not included' : 'no data');
 
 // When the quiz ranks (D59), the breakdown compares the visitor with this cabin on everything that counts toward the fit.
-function fitBreakdown(it, { compass, style, wifiPref }) {
+function fitBreakdown(it, { compass, style, lateNights, wifiPref }) {
   const set = AXES.filter(([k]) => compass[k] != null);
   return html`<h3>Fit with your answers ${it.fit ?? '—'}</h3>
     <dl>${style ? html`<dt>Evening dress</dt><dd>you ${style === 'dressy' ? 'dress up' : 'no dress code'} · this line ${dressText(it.line)}</dd>` : ''}
+      ${lateNights ? html`<dt>Nightlife</dt><dd>you lively and late · this line ${nightText(it.line)}</dd>` : ''}
       ${wifiPref ? html`<dt>Wi-Fi in the fare</dt><dd>you prefer it · ${wifiText(it.row)}</dd>` : ''}
       ${set.map(([k, left, right]) => html`<dt>${left} ↔ ${right}</dt><dd>you ${compass[k]} · this ${it.ax[k] ?? unknown('no data, not counted as a match')}</dd>`)}</dl>`;
 }

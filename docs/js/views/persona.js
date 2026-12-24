@@ -13,6 +13,8 @@ const POLES = {
   action: [['Laid-Back', 'Lounger'], ['Adventurous', 'Thrill-Seeker']],
   newness: [['Old-School', 'Traditionalist'], ['Trend-Chasing', 'Trendsetter']],
   suite: [['Practical', 'Pragmatist'], ['Suite-Life', 'Suite Seeker']],
+  // Not a compass axis (D88): someone who picked "lively and late" and got a line that is.
+  night: [null, ['Late-Night', 'Night Owl']],
 };
 // How far from the middle (50) a position must sit to count as a leaning, and how close the best ship must be on
 // that axis for the leaning to name the type (so the name never contradicts the line on the card).
@@ -50,15 +52,16 @@ function rankedLines(items) {
 }
 
 // The card's content: the best line, the runner-ups, the leanings it shares with you and the type they name.
-export function personaFor(items, compass) {
+export function personaFor(items, { compass, lateNights = false }) {
   const [best, ...rest] = rankedLines(items);
   const leans = leanings(compass).filter((l) => best.ax[l.k] != null && gap(l.k, compass[l.k], best.ax[l.k]) <= SHARED);
+  if (lateNights && best.line.nightlife === 'lively') leans.unshift({ k: 'night', side: 1, label: 'Late nights' });
   return { best, rest, leans, name: personaName(leans) };
 }
 
-export function personaCard(items, compass, typeLabel) {
+export function personaCard(items, state, typeLabel) {
   if (!items.length) return '';
-  const { best, rest, leans, name } = personaFor(items, compass);
+  const { best, rest, leans, name } = personaFor(items, state);
   const pct = (it) => (it.fit != null ? ` ${it.fit}%` : '');
   const text = `My kind of cruise is ${best.line.name}: ${name}${best.fit != null ? ` (${best.fit}% match)` : ''}. What's yours?`;
   const canShare = typeof navigator.share === 'function';

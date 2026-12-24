@@ -106,7 +106,8 @@ A public static site that compares **ship × cabin tier** combinations by hard, 
 | D84 | Fares and nightlife | Estimates stay with a CruisePlum link for real fares; nightlife lively/mixed/quiet |
 | D85 | Accessibility | Quiz: wheelchair-accessible cabin (yes/no); ship `accessible_cabins`; no accessible cabin −15 |
 | D86 | Review fixes | A better cabin counts as a match; quiz state separate from Simple/Detailed; Browse carries budget, cabin, region; top 8 lines; links reopen results; `guest_note` |
-| D87 | Quiz scorecard | 35 cited travellers in `tests/travellers.json`, 17 held out from tuning |
+| D87 | Quiz scorecard | Cited travellers in `tests/travellers.json`, about half held out from tuning |
+| D88 | Nightlife | "Lively and late" scored on line `nightlife` (lively 0 / mixed 25 / quiet 50), counted twice |
 
 ---
 
@@ -436,7 +437,7 @@ Cabin mapping in Simple: Inside = `interior`; Ocean view = `oceanview`; Balcony 
 | 2 | How many people will share one cabin? | kids coming | guests per cabin |
 | 2b | Do you need a wheelchair-accessible cabin? (yes / no, D85) | once counts exist | yes → `accessible_cabins` answer: a ship with none −15 |
 | 3 | How do you feel about kids on board? (adults only / a grown-up feel, a few are fine / doesn't matter) | no kids | adults-only → Adults 95; grown-up → Adults 70 (D83); both counted twice (D75) |
-| 4 | What should the ship feel like? (lively and late / fun, not wild / calm and grown-up) | always | → Action 90 + Size 75 / nothing (D83) / Action 10 (+ Adults 80 without kids) |
+| 4 | What should the ship feel like? (lively and late / fun, not wild / calm and grown-up) | always | line `nightlife`, counted twice (D88) / nothing (D83) / Action 10 (+ Adults 80 without kids) |
 | 4b | What's your style in the evening? (dress up / smart casual / relaxed, D82) | once dress codes exist | dress up −20 per step below formal; relaxed −15 per step above none (line `formality` 0-3) |
 | 5 | Is the ship the destination, or the places you visit? | always | ship → Size 85 + Action 80; places → Size 15 |
 | 6 | Where would you like to go? (multi, incl. Hawaii and South America) | always | regions (untagged ships lose 20, D72) |

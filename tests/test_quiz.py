@@ -1,4 +1,4 @@
-"""Quiz invariants (D48, D63-D86) and the cited-traveller scorecard (D87), run in node against the built site data."""
+"""Quiz invariants (D48, D63-D88) and the cited-traveller scorecard (D87), run in node against the built site data."""
 
 import subprocess
 import unittest

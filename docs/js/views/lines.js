@@ -2,7 +2,7 @@
 // lower (answers it misses, data it lacks), where you differ from a line, and two lines side by side.
 import { html } from '../dom.js';
 import { AXES, gap } from '../axes.js';
-import { costNote, dressText, wifiText } from './common.js';
+import { costNote, dressText, nightText, wifiText } from './common.js';
 import { personaFor } from './persona.js';
 
 // Plain words for a ship sitting below / above the visitor on each axis.
@@ -17,9 +17,9 @@ export const MAX_COMPARE = 2;
 const TOP_LINES = 8;
 
 // One entry per line, in the same order and with the same % as the result card (nothing is ruled out, D77).
-function lineEntries(items, compass, state) {
+function lineEntries(items, state) {
   if (!items.length) return [];
-  const { best, rest } = personaFor(items, compass);
+  const { best, rest } = personaFor(items, state);
   return [best, ...rest].map((it) => ({ it, pct: it.fit, note: costNote(it, state) }));
 }
 
@@ -54,6 +54,9 @@ function scoreLine(e) {
   return html`<p class="score-sum">${it.leaning}% fit with your leanings · ${e.note[0].toLowerCase()}${e.note.slice(1)} → <strong>${it.fit}%</strong>${floor}</p>`;
 }
 
+// A preference that isn't on the compass, in words for each line.
+const sayRow = (label, entries, text) => html`<p class="axis-say"><strong>${label}:</strong> ${entries.map((e) => `${e.it.line.name} ${text(e.it)}`).join(' · ')}</p>`;
+
 function diffView(entries, compass, state) {
   const [a, b] = entries;
   const marks = (k) => [{ cls: 'you', at: compass[k], name: 'You' },
@@ -61,8 +64,9 @@ function diffView(entries, compass, state) {
   return html`<div class="axis-bars">
     ${b ? '' : scoreLine(a)}
     ${setAxes(compass).map((ax) => axisRow(ax, compass, marks(ax[0])))}
-    ${state.wifiPref ? html`<p class="axis-say"><strong>Wi-Fi in the fare:</strong> ${a.it.line.name} ${wifiText(a.it.row)}${b ? `, ${b.it.line.name} ${wifiText(b.it.row)}` : ''}</p>` : ''}
-    ${state.style ? html`<p class="axis-say"><strong>Evening dress:</strong> ${a.it.line.name} ${dressText(a.it.line)}${b ? `, ${b.it.line.name} ${dressText(b.it.line)}` : ''}</p>` : ''}
+    ${state.wifiPref ? sayRow('Wi-Fi in the fare', entries, (it) => wifiText(it.row)) : ''}
+    ${state.style ? sayRow('Evening dress', entries, (it) => dressText(it.line)) : ''}
+    ${state.lateNights ? sayRow('Nightlife', entries, (it) => nightText(it.line)) : ''}
   </div>`;
 }
 
@@ -82,7 +86,7 @@ function comparePanel(entries, compass, state) {
 // are expanded; all: list every line, not just the best few and those being compared.
 export function lineList({ items, state, typeLabel, compare, open, all }) {
   const { compass } = state;
-  const entries = lineEntries(items, compass, state);
+  const entries = lineEntries(items, state);
   const picked = compare.map((id) => entries.find((e) => e.it.line.line_id === id)).filter(Boolean);
   const full = picked.length >= MAX_COMPARE;
   const listed = all ? entries : entries.filter((e, i) => i < TOP_LINES || compare.includes(e.it.line.line_id));

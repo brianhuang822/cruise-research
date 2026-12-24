@@ -78,7 +78,7 @@ function resultsView(items) {
   const groups = byShip(items);
   const ships = s.sort === 'score' ? spread(groups) : groups;
   return html`<div class="quiz-results">
-    ${personaCard(items, s.compass, typeLabel)}
+    ${personaCard(items, s, typeLabel)}
     ${byFit ? lineList({ items, state: s, typeLabel, compare, open: openLines, all: allLines }) : ''}
     <div class="results-head">
       <h2 class="quiz-title">Your matches</h2>
