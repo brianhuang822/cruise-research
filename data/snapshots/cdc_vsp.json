@@ -1,11 +1,16 @@
 {
- "fetched_on": "2026-11-14",
+ "fetched_on": "2026-12-24",
  "license": "US public domain (CDC)",
  "records": [
   {
    "cdc_date": "2026-06-02",
    "cdc_score": 95,
    "ship_name": "Adventure of the Seas"
+  },
+  {
+   "cdc_date": "2026-10-11",
+   "cdc_score": 97,
+   "ship_name": "AIDAdiva"
   },
   {
    "cdc_date": "2026-04-29",
@@ -58,8 +63,8 @@
    "ship_name": "Brilliant Lady"
   },
   {
-   "cdc_date": "2026-02-09",
-   "cdc_score": 93,
+   "cdc_date": "2026-10-07",
+   "cdc_score": 98,
    "ship_name": "Caribbean Princess"
   },
   {
@@ -68,13 +73,13 @@
    "ship_name": "Carnival Breeze"
   },
   {
-   "cdc_date": "2026-03-15",
-   "cdc_score": 100,
+   "cdc_date": "2026-09-13",
+   "cdc_score": 99,
    "ship_name": "Carnival Celebration"
   },
   {
-   "cdc_date": "2026-06-12",
-   "cdc_score": 99,
+   "cdc_date": "2026-10-26",
+   "cdc_score": 96,
    "ship_name": "Carnival Conquest"
   },
   {
@@ -88,8 +93,8 @@
    "ship_name": "Carnival Elation"
   },
   {
-   "cdc_date": "2026-01-12",
-   "cdc_score": 98,
+   "cdc_date": "2026-08-24",
+   "cdc_score": 99,
    "ship_name": "Carnival Firenze"
   },
   {
@@ -128,8 +133,8 @@
    "ship_name": "Carnival Luminosa"
   },
   {
-   "cdc_date": "2026-06-07",
-   "cdc_score": 96,
+   "cdc_date": "2026-10-06",
+   "cdc_score": 90,
    "ship_name": "Carnival Magic"
   },
   {
@@ -173,8 +178,8 @@
    "ship_name": "Carnival Sunshine"
   },
   {
-   "cdc_date": "2026-02-16",
-   "cdc_score": 99,
+   "cdc_date": "2026-10-12",
+   "cdc_score": 97,
    "ship_name": "Carnival Valor"
   },
   {
@@ -228,7 +233,7 @@
    "ship_name": "Celebrity Reflection"
   },
   {
-   "cdc_date": "2026-02-07",
+   "cdc_date": "2026-10-30",
    "cdc_score": 100,
    "ship_name": "Celebrity Silhouette"
   },
@@ -238,8 +243,8 @@
    "ship_name": "Celebrity Solstice"
   },
   {
-   "cdc_date": "2026-02-10",
-   "cdc_score": 97,
+   "cdc_date": "2026-09-21",
+   "cdc_score": 94,
    "ship_name": "Celebrity Summit"
   },
   {
@@ -263,13 +268,13 @@
    "ship_name": "Crystal Serenity"
   },
   {
-   "cdc_date": "2026-07-30",
-   "cdc_score": 96,
+   "cdc_date": "2026-10-09",
+   "cdc_score": 99,
    "ship_name": "Crystal Symphony"
   },
   {
-   "cdc_date": "2026-05-26",
-   "cdc_score": 96,
+   "cdc_date": "2026-09-16",
+   "cdc_score": 98,
    "ship_name": "Discovery Princess"
   },
   {
@@ -278,8 +283,8 @@
    "ship_name": "Disney Destiny"
   },
   {
-   "cdc_date": "2026-05-02",
-   "cdc_score": 100,
+   "cdc_date": "2026-10-05",
+   "cdc_score": 95,
    "ship_name": "Disney Dream"
   },
   {
@@ -328,8 +333,8 @@
    "ship_name": "Enchantment of the Seas"
   },
   {
-   "cdc_date": "2026-07-13",
-   "cdc_score": 99,
+   "cdc_date": "2026-10-24",
+   "cdc_score": 93,
    "ship_name": "Eurodam"
   },
   {
@@ -368,8 +373,8 @@
    "ship_name": "Freedom of the Seas"
   },
   {
-   "cdc_date": "2026-04-16",
-   "cdc_score": 95,
+   "cdc_date": "2026-10-05",
+   "cdc_score": 98,
    "ship_name": "Grand Princess"
   },
   {
@@ -418,6 +423,16 @@
    "ship_name": "Kydon"
   },
   {
+   "cdc_date": "2026-10-08",
+   "cdc_score": 90,
+   "ship_name": "L'Austral"
+  },
+  {
+   "cdc_date": "2026-10-06",
+   "cdc_score": 89,
+   "ship_name": "Le Bellot"
+  },
+  {
    "cdc_date": "2026-10-17",
    "cdc_score": 83,
    "ship_name": "Le Lyrial"
@@ -443,18 +458,13 @@
    "ship_name": "Mardi Gras"
   },
   {
-   "cdc_date": "2024-12-03",
-   "cdc_score": 94,
-   "ship_name": "Marella Discovery"
-  },
-  {
    "cdc_date": "2026-08-23",
    "cdc_score": 91,
    "ship_name": "Margaritaville at Sea Islander"
   },
   {
-   "cdc_date": "2026-02-23",
-   "cdc_score": 100,
+   "cdc_date": "2026-09-30",
+   "cdc_score": 93,
    "ship_name": "Margaritaville at Sea Paradise"
   },
   {
@@ -483,8 +493,8 @@
    "ship_name": "MSC Meraviglia"
   },
   {
-   "cdc_date": "2026-04-23",
-   "cdc_score": 97,
+   "cdc_date": "2026-09-24",
+   "cdc_score": 99,
    "ship_name": "MSC Poesia"
   },
   {
@@ -673,12 +683,7 @@
    "ship_name": "Oceania Riviera"
   },
   {
-   "cdc_date": "2024-12-04",
-   "cdc_score": 98,
-   "ship_name": "Oceania Sirena"
-  },
-  {
-   "cdc_date": "2026-07-06",
+   "cdc_date": "2026-10-06",
    "cdc_score": 100,
    "ship_name": "Oceania Vista"
   },
@@ -693,8 +698,8 @@
    "ship_name": "Oosterdam"
   },
   {
-   "cdc_date": "2026-05-24",
-   "cdc_score": 97,
+   "cdc_date": "2026-09-13",
+   "cdc_score": 100,
    "ship_name": "Ovation of the Seas"
   },
   {
@@ -783,6 +788,11 @@
    "ship_name": "Scarlet Lady"
   },
   {
+   "cdc_date": "2026-10-05",
+   "cdc_score": 89,
+   "ship_name": "Scenic Eclipse"
+  },
+  {
    "cdc_date": "2025-03-26",
    "cdc_score": 97,
    "ship_name": "Sea Cloud Spirit"
@@ -793,8 +803,8 @@
    "ship_name": "Seabourn Encore"
   },
   {
-   "cdc_date": "2025-12-14",
-   "cdc_score": 92,
+   "cdc_date": "2026-10-19",
+   "cdc_score": 93,
    "ship_name": "Seabourn Ovation"
   },
   {
@@ -838,7 +848,7 @@
    "ship_name": "Seven Seas Mariner"
   },
   {
-   "cdc_date": "2026-03-13",
+   "cdc_date": "2026-10-20",
    "cdc_score": 100,
    "ship_name": "Seven Seas Splendor"
   },
@@ -863,8 +873,8 @@
    "ship_name": "Silver Ray"
   },
   {
-   "cdc_date": "2025-11-10",
-   "cdc_score": 91,
+   "cdc_date": "2026-10-10",
+   "cdc_score": 95,
    "ship_name": "Silver Shadow"
   },
   {
@@ -1028,6 +1038,6 @@
    "ship_name": "Zuiderdam"
   }
  ],
- "sha256_raw": "9654db82905f91f92acf2f161125c3c14db2b542b0dad790ba92c40e40913a70",
+ "sha256_raw": "7b2d7a9c7f2e97d0b19d09ab92dfaa6f7d5c3277a400b69c95763e6ea36f68d4",
  "source": "https://wwwn.cdc.gov/inspectionquerytool/InspectionGreenSheetRpt.aspx"
 }

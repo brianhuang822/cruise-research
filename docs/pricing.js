@@ -2,7 +2,8 @@
 // Mirrored by scripts/pricing.py; tests/test_pricing_parity.py checks they agree.
 // Spec: roadmap.md §5.
 
-export const DRINK_LEVEL = { none: 0, soft: 1, alcohol: 2 };
+// "meals" (wine and beer with lunch and dinner, D90) covers soft drinks but not someone who wants drinks all day.
+export const DRINK_LEVEL = { none: 0, soft: 1, meals: 1.5, alcohol: 2 };
 export const GUESTS = 2;
 
 const r2 = (x) => Math.round(x * 100) / 100;

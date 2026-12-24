@@ -108,6 +108,8 @@ A public static site that compares **ship × cabin tier** combinations by hard, 
 | D86 | Review fixes | A better cabin counts as a match; quiz state separate from Simple/Detailed; Browse carries budget, cabin, region; top 8 lines; links reopen results; `guest_note` |
 | D87 | Quiz scorecard | Cited travellers in `tests/travellers.json`, about half held out from tuning |
 | D88 | Nightlife | "Lively and late" scored on line `nightlife` (lively 0 / mixed 25 / quiet 50), counted twice |
+| D89 | Details and dead ends | Short lists in plain words; one-tap fixes when nothing matches |
+| D90 | Drinks with meals | Own level `meals`; drinkers still pay for the package |
 
 ---
 
@@ -258,7 +260,7 @@ Amenities are stored at **ShipClass** level with **Ship** overrides (refits chan
 | `tier_type` | enum | `interior` / `oceanview` / `balcony` / `junior_suite` / `perk_class` / `suite` / `top_suite` — cross-line normalized |
 | `rank` | int | Order within the line (1 = cheapest) |
 | `gratuity_pppd` | $ | 0 if included |
-| `drinks_included` | enum `none`/`soft`/`alcohol` | |
+| `drinks_included` | enum `none`/`soft`/`meals`/`alcohol` | `meals` = wine and beer with lunch and dinner only (D90) |
 | `wifi_included` | bool | |
 | `specialty_meals_included` | int / `unlimited` | per cruise |
 | `included_dining` | enum `main_only` / `some_specialty` / `all` | §4.4 |

@@ -2,6 +2,7 @@
 import { $, html, mount } from '../dom.js';
 import { fresh, noQuizRanking, ranksByQuiz, store, toggleIn } from '../state.js';
 import { applyPreset, byShip, fareCheck, fareState, presetChips, regionOptions, shipCards, sortSelect, tallyText } from './common.js';
+import { bindEmpty, emptyHtml } from './empty.js';
 
 const PAGE = 12;
 let shown = PAGE;
@@ -144,7 +145,7 @@ export function renderSimple(items) {
     ${items.length
       ? html`${shipCards(ships.slice(0, shown))}
         ${ships.length > shown ? html`<button type="button" class="btn-more" id="s-more">Show ${Math.min(PAGE, ships.length - shown)} more ships</button>` : ''}`
-      : html`<p class="empty">No cabins match. Try a bigger budget or fewer toggles.</p>`}`);
+      : emptyHtml(engine, s)}`);
 }
 
 export function onSimpleShow() {
@@ -155,4 +156,5 @@ export function onSimpleShow() {
 export function initSimple(eng) {
   engine = eng;
   bind();
+  bindEmpty($('s-results'), onSimpleShow);
 }

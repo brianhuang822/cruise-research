@@ -10,7 +10,8 @@ Use for analysis, e.g.:
         print(row["row_id"], pricing.all_in(row, lines[row["line_id"]], ds["bundles"], ds["shareholder_benefits"], inputs))
 """
 
-DRINK_LEVEL = {"none": 0, "soft": 1, "alcohol": 2}
+# "meals" (wine and beer with lunch and dinner, D90) covers soft drinks but not someone who wants drinks all day.
+DRINK_LEVEL = {"none": 0, "soft": 1, "meals": 1.5, "alcohol": 2}
 GUESTS = 2
 
 

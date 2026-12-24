@@ -5,6 +5,7 @@ import { AMENITIES, noQuizRanking, PERKS, ranksByQuiz, SEGMENTS, TIER_TYPES, fre
 import {
   applyPreset, chipList, CRUISEPLUM, fareState, perkChips, presetChips, priceCell, rankSummary, regionOptions, scoreCell, staleBadge, typeLabel, weightSliders,
 } from './common.js';
+import { bindEmpty, emptyHtml } from './empty.js';
 
 const PAGE = 60;
 let shown = PAGE;
@@ -117,7 +118,7 @@ export function renderDetailed(items) {
   else $('notice').textContent = "Fares aren't loaded yet. Each cabin shows its extra cost per night until they are.";
   $('price-hint').textContent = priced ? 'All-in per person per night for your trip settings.' : 'Works once fares are added.';
   if (!items.length) {
-    mount($('rows'), html`<p class="empty">No cabins match these filters. Turn one off, or choose Show under “Rows with unknown data”.</p>`);
+    mount($('rows'), emptyHtml(engine, s));
     $('more').hidden = true;
     return;
   }
@@ -135,6 +136,7 @@ const num = (e) => Number(e.target.value);
 
 export function initDetailed(eng, rerender) {
   engine = eng;
+  bindEmpty($('rows'), syncControls);
   $('nights').onchange = (e) => store.set({ nights: num(e) });
   $('drinks').onchange = (e) => store.set({ drinks: e.target.value });
   $('wifi').onchange = (e) => store.set({ wifi: e.target.checked });

@@ -5,7 +5,7 @@
 // on "more is fine" axes, going past a visitor who leans that way costs nothing.
 
 const TIER_LEVEL = { interior: 0, oceanview: 0.15, balcony: 0.3, perk_class: 0.5, junior_suite: 0.6, suite: 0.8, top_suite: 1 };
-const DRINKS = { none: 0, soft: 0.5, alcohol: 1 };
+const DRINKS = { none: 0, soft: 0.5, meals: 0.75, alcohol: 1 };
 const DINING = { main_only: 0, some_specialty: 0.5, all: 1 };
 const NIGHT = { quiet: 0, mixed: 0.5, lively: 1 };
 const ACTION = ['water_slides', 'sports_court', 'mini_golf', 'pickleball', 'splash_area'];

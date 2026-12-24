@@ -88,6 +88,15 @@ def fixture():
             "wifi_included": False,
             "specialty_meals_included": 2,
         },
+        {
+            "line_id": "x",
+            "tier_id": "t3",
+            "fare_pppn_median": 355,
+            "gratuity_pppd": 20,
+            "drinks_included": "meals",
+            "wifi_included": True,
+            "specialty_meals_included": "unlimited",
+        },
     ]
     grid = [
         {"nights": n, "tickers": tk, "drinks": dr, "wifi": wf, "dinners": dn}
@@ -113,6 +122,16 @@ class PricingTests(unittest.TestCase):
         }
         r = pricing.all_in(row, line, [], [], {"nights": 7, "drinks": "alcohol", "wifi": True, "dinners": 1})
         self.assertEqual(r["all_in"], 283.57)
+
+    def test_wine_with_meals_is_not_an_open_bar(self):
+        # D90: Viking and Oceania pour wine and beer at lunch and dinner; drinks all day still cost the package.
+        line, _, _, rows, _ = fixture()
+        inputs = {"nights": 7, "wifi": False, "dinners": 0}
+        cost = {
+            want: pricing.all_in(rows[-1], line, [], [], {**inputs, "drinks": want})["parts"]["drinks"]
+            for want in ("none", "soft", "alcohol")
+        }
+        self.assertEqual(cost, {"none": 0, "soft": 0, "alcohol": line["drink_pkg_pppd"]})
 
     def test_required_fees_added_and_never_covered(self):
         line, benefits, bundles, rows, _ = fixture()

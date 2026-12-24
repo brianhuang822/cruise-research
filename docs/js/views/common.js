@@ -8,7 +8,6 @@ export const fmt$2 = (v) => (v == null ? '—' : '$' + v.toFixed(2));
 export const fmtN = (v) => (v == null ? '—' : Number(v).toLocaleString('en-US'));
 export const typeLabel = (t) => (TIER_TYPES.find(([k]) => k === t) || [t, t])[1];
 const unknown = (text = 'unknown') => html`<span class="unk">${text}</span>`;
-const yn = (v) => (v == null ? unknown() : v ? 'Yes' : 'No');
 const enumText = (v) => (v == null ? unknown() : String(v).replace(/_/g, ' '));
 
 export function perkChips(row, ship) {
@@ -16,6 +15,7 @@ export function perkChips(row, ship) {
     [row.gratuity_pppd === 0, 'Tips incl.'],
     [row.drinks_included === 'alcohol', 'Drinks incl.'],
     [row.drinks_included === 'soft', 'Soft drinks incl.'],
+    [row.drinks_included === 'meals', 'Wine with meals incl.'],
     [row.wifi_included, 'Wi-Fi incl.'],
     [row.included_dining === 'all', 'All dining incl.'],
     [row.included_dining === 'some_specialty', 'Some specialty incl.'],
@@ -32,7 +32,7 @@ export function perkChips(row, ship) {
   return chips.filter(([on]) => on === true).map(([, label]) => label);
 }
 
-export const QUICK_SORTS = [['score', 'Best match'], ['price', 'Lowest price'], ['gt', 'Biggest ship'], ['newness', 'Newest ship'], ['sqft', 'Biggest cabin']];
+export const QUICK_SORTS = [['score', 'Best match'], ['price', 'Lowest price'], ['gt', 'Biggest ship'], ['newness', 'Newest or refitted'], ['sqft', 'Biggest cabin']];
 // One-tap weight presets (D28, D46). A preset sets every weight; the active one is read back from the weights,
 // so links and the sliders stay the source of truth. "Spa & wellness" and "Active" wait on amenity coverage (M3).
 const BASE_METRICS = METRICS.filter(([k]) => k !== 'nice');
@@ -108,15 +108,18 @@ function priceBlock(it, data) {
   const { row, priced: p } = it;
   const bundle = data.bundles.find((b) => b.bundle_id === p.method);
   const parts = Object.entries(p.parts).filter(([, v]) => v > 0);
+  // An estimate isn't good to the cent, so it is shown like the card: rounded, with "~".
+  const rough = (v, guess) => (guess ? `~${fmt$(v)}` : fmt$2(v));
+  const guessed = p.estimated || p.extras_est?.length > 0;
   return html`<div>
     <h3>Price per person per night</h3>
     <dl>
-      <dt>${p.estimated ? 'Estimated fare' : 'Median fare'}</dt><dd>${p.fare == null ? unknown('pending') : fmt$2(p.fare)}</dd>
-      ${parts.map(([k, v]) => html`<dt>${PART_LABELS[k] || k}${p.extras_est?.includes(k) ? ' (typical price)' : ''}</dt><dd>${fmt$2(v)}</dd>`)}
-      <dt>Extras subtotal</dt><dd>${p.extras == null ? unknown() : fmt$2(p.extras)}</dd>
+      <dt>${p.estimated ? 'Estimated fare' : 'Median fare'}</dt><dd>${p.fare == null ? unknown('pending') : rough(p.fare, p.estimated)}</dd>
+      ${parts.map(([k, v]) => html`<dt>${PART_LABELS[k] || k}${p.extras_est?.includes(k) ? ' (typical price)' : ''}</dt><dd>${rough(v, p.extras_est?.includes(k))}</dd>`)}
+      ${parts.length === 1 ? '' : html`<dt>Extras subtotal</dt><dd>${p.extras == null ? unknown() : rough(p.extras, p.extras_est?.length > 0)}</dd>`}
       ${p.obc ? html`<dt>Shareholder credit</dt><dd>−${fmt$2(p.obc)}</dd>` : ''}
       <span class="sep"></span>
-      <dt>All-in</dt><dd class="total">${p.all_in == null ? '—' : fmt$2(p.all_in)}</dd>
+      <dt>All-in</dt><dd class="total">${p.all_in == null ? '—' : rough(p.all_in, guessed)}</dd>
     </dl>
     ${bundle ? html`<p class="hint">Cheapest option for your extras is ${bundle.name}.</p>` : ''}
     ${p.obc_note ? html`<p class="hint">${p.obc_note}</p>` : ''}
@@ -148,52 +151,73 @@ export const fareCheck = (items) => (items.some((it) => it.priced.estimated)
 export const fareState = (data) =>
   data.rows.some((r) => r.fare_pppn_median != null) ? 'real' : data.rows.some((r) => r.fare_est_pppn != null) ? 'estimate' : 'none';
 
+// The data's own words, spelled out for the details panel.
+const WORDS = {
+  drinks: { none: 'Not included', soft: 'Soft drinks', meals: 'Wine and beer with lunch and dinner', alcohol: 'Alcohol and soft drinks' },
+  dining: { main_only: 'Buffet and main dining room', some_specialty: 'Some specialty restaurants', all: 'Every restaurant' },
+  laundry: { none: 'Not included', limited: 'Some included', pressing: 'Pressing only', unlimited: 'Unlimited' },
+  selfLaundry: { none: 'No', paid: 'Yes, paid', free: 'Yes, free' },
+  thermal: { none: 'None', paid: 'Extra charge', included: 'Included' },
+};
+const words = (kind, v) => (v == null ? unknown() : WORDS[kind][v] ?? enumText(v));
+
+// Yes/no facts as up to three lines (has, doesn't have, no data) instead of a row each (D89).
+function yesNoRows(facts, yesLabel, noLabel) {
+  const pick = (test) => facts.filter(([v]) => test(v)).map(([, label], i) => (i ? label : label[0].toUpperCase() + label.slice(1))).join(', ');
+  const rows = [[yesLabel, pick((v) => v === true)], [noLabel, pick((v) => v === false)], ['No data', pick((v) => v == null)]];
+  return rows.filter(([, text]) => text).map(([label, text]) => html`<dt class="full">${label}</dt><dd class="full">${label === 'No data' ? unknown(text) : text}</dd>`);
+}
+
 function tierBlock(row) {
   const meals = row.specialty_meals_included === 'unlimited' ? 'Unlimited' : row.specialty_meals_included;
   const grat = row.gratuity_pppd == null ? unknown() : row.gratuity_pppd === 0 ? 'Included' : `${fmt$2(row.gratuity_pppd)}/day`;
+  const perks = [
+    [row.private_restaurant, 'private restaurant'], [row.butler, 'butler'], [row.concierge, 'concierge'], [row.private_lounge, 'private lounge'],
+    [row.private_sundeck_pool, 'private sundeck'], [row.priority_boarding, 'priority boarding'], [row.thermal_suite_included, 'thermal suite'],
+  ];
   return html`<div>
-    <h3>Included with this tier</h3>
+    <h3>Included with this cabin</h3>
     <dl>
-      <dt>Line's name</dt><dd>${row.name}</dd>
+      <dt>Line's name</dt><dd class="words">${row.name}</dd>
       <dt>Gratuities</dt><dd>${grat}</dd>
-      <dt>Drinks</dt><dd>${enumText(row.drinks_included)}</dd>
-      <dt>Wi-Fi</dt><dd>${yn(row.wifi_included)}</dd>
-      <dt>Specialty dinners</dt><dd>${meals == null ? unknown() : meals}</dd>
-      <dt>Dining level</dt><dd>${enumText(row.included_dining)}</dd>
-      <dt>Private restaurant</dt><dd>${yn(row.private_restaurant)}</dd>
-      <dt>Laundry</dt><dd>${enumText(row.laundry_perk)}</dd>
-      <dt>Butler · concierge</dt><dd>${yn(row.butler)} · ${yn(row.concierge)}</dd>
-      <dt>Lounge · sundeck</dt><dd>${yn(row.private_lounge)} · ${yn(row.private_sundeck_pool)}</dd>
-      <dt>Priority boarding</dt><dd>${yn(row.priority_boarding)}</dd>
-      <dt>Thermal suite</dt><dd>${yn(row.thermal_suite_included)}</dd>
+      <dt>Drinks</dt><dd class="words">${words('drinks', row.drinks_included)}</dd>
+      <dt>Wi-Fi</dt><dd class="words">${row.wifi_included == null ? unknown() : row.wifi_included ? 'Included' : 'Not included'}</dd>
+      <dt>Dining</dt><dd class="words">${words('dining', row.included_dining)}</dd>
+      <dt>Specialty dinners</dt><dd class="words">${meals == null ? unknown() : meals === 0 ? 'None included' : meals}</dd>
+      <dt>Laundry</dt><dd class="words">${words('laundry', row.laundry_perk)}</dd>
       <dt>Sleeps up to</dt><dd>${row.max_guests ?? unknown()}</dd>
+      ${yesNoRows(perks, 'Also included', 'Not included')}
     </dl>
   </div>`;
 }
 
+// CDC inspections: 86 or higher of 100 passes. Ships are only inspected when they call at US ports.
+const CDC_PASS = 86;
+
 function shipBlock(ship, line) {
-  const cdc = ship.cdc_score == null ? unknown('not inspected') : `${ship.cdc_score} (${ship.cdc_date})`;
+  const cdc = ship.cdc_score == null ? unknown('no recent US inspection') : `${ship.cdc_score}/100${ship.cdc_score < CDC_PASS ? ', failed' : ''} (${ship.cdc_date})`;
+  const amenities = [
+    [ship.pickleball, 'pickleball'], [ship.sports_court, 'sports court'], [ship.running_track, 'running track'], [ship.mini_golf, 'mini golf'],
+    [ship.water_slides, 'water slides'], [ship.splash_area, 'splash area'], [ship.kids_club, 'kids club'], [ship.teen_club, 'teen club'],
+    [ship.adults_only_pool, 'adults-only pool'], [ship.covered_pool, 'covered pool'], [ship.promenade_deck, 'promenade deck'],
+  ];
   return html`<div>
     <h3>Ship · ${ship.class_name || ''}</h3>
     <dl>
       <dt>Gross tonnage</dt><dd>${fmtN(ship.gt)}</dd>
-      <dt>Guests (double occ.)</dt><dd>${fmtN(ship.pax_double)}</dd>
-      <dt>Space ratio</dt><dd>${ship.space_ratio}</dd>
-      <dt>Built · last refit</dt><dd>${ship.year_built} · ${ship.last_refit ?? '—'}</dd>
+      <dt>Guests, two per cabin</dt><dd>${fmtN(ship.pax_double)}</dd>
+      <dt>Space per guest (GT ÷ guests)</dt><dd>${ship.space_ratio}</dd>
+      <dt>Built</dt><dd>${ship.year_built}</dd>
+      ${ship.last_refit ? html`<dt>Last major refit</dt><dd>${ship.last_refit}</dd>` : ''}
+      <dt>Pools</dt><dd>${ship.pools ?? unknown()}</dd>
       <dt>Specialty restaurants</dt><dd>${ship.specialty_restaurants ?? unknown()}</dd>
-      <dt>CDC score</dt><dd>${cdc}</dd>
-      <dt>Pickleball · court</dt><dd>${yn(ship.pickleball)} · ${yn(ship.sports_court)}</dd>
-      <dt>Running track</dt><dd>${yn(ship.running_track)}</dd>
-      <dt>Self-service laundry</dt><dd>${enumText(ship.self_laundry)}</dd>
-      <dt>Thermal suite</dt><dd>${enumText(ship.thermal_suite)}</dd>
-      <dt>Adults-only pool · pools</dt><dd>${yn(ship.adults_only_pool)} · ${ship.pools ?? '—'}</dd>
-      <dt>Kids · teen club</dt><dd>${yn(ship.kids_club)} · ${yn(ship.teen_club)}</dd>
-      <dt>Water slides · splash area</dt><dd>${yn(ship.water_slides)} · ${yn(ship.splash_area)}</dd>
-      <dt>Mini golf</dt><dd>${yn(ship.mini_golf)}</dd>
-      <dt>Promenade deck · covered pool</dt><dd>${yn(ship.promenade_deck)} · ${yn(ship.covered_pool)}</dd>
+      <dt>Thermal suite</dt><dd class="words">${words('thermal', ship.thermal_suite)}</dd>
+      <dt>Self-service laundry</dt><dd class="words">${words('selfLaundry', ship.self_laundry)}</dd>
       <dt>Wheelchair-accessible cabins</dt><dd>${ship.accessible_cabins ?? unknown()}</dd>
-      <dt>Sails ${ship.deployment_basis === 'curated' ? '(approx.)' : ''}</dt><dd>${ship.regions ? ship.regions.join(', ') : unknown()}</dd>
-      ${ship.homeports ? html`<dt>US home ports</dt><dd>${ship.homeports.join(', ')}</dd>` : ''}
+      <dt>CDC cleanliness score</dt><dd class="words">${cdc}</dd>
+      ${yesNoRows(amenities, 'On board', 'Not on board')}
+      <dt class="full">Sails${ship.deployment_basis === 'curated' ? ' (approx.)' : ''}</dt><dd class="full">${ship.regions ? ship.regions.join(', ') : unknown()}</dd>
+      ${ship.homeports ? html`<dt class="full">US home ports</dt><dd class="full">${ship.homeports.join(', ')}</dd>` : ''}
     </dl>
     <p class="sailings"><a href="${ship.official_url}" target="_blank" rel="noopener">See sailings on ${line.name} →</a>
       <a href="${CRUISEPLUM}" target="_blank" rel="noopener">Compare sailing prices on CruisePlum →</a></p>
@@ -222,12 +246,12 @@ function aboutBlock(it, engine, state) {
   const tier = engine.TIERS[row.tier_id];
   const weights = state.w;
   const byFit = ranksByQuiz(state);
-  const scored = byFit ? [] : METRICS.filter(([k]) => weights[k] > 0);
+  const scored = byFit ? [] : METRICS.filter(([k]) => weights[k] > 0 && (k !== 'nice' || state.nice.length));
   const urls = [...new Set([...row.sources, ...ship.sources, ...line.sources])].map((id) => engine.data.sources[id]).filter(Boolean).sort();
   return html`<div>
     ${byFit ? fitBreakdown(it, state) : ''}
     ${scored.length ? html`<h3>Score breakdown (${it.used} of ${it.of} measures)</h3>
-      <dl>${scored.map(([k, label]) => html`<dt>${label}</dt><dd>${it.parts[k] == null ? unknown('no data') : `${Math.round(it.parts[k])}th pct`}</dd>`)}</dl>` : ''}
+      <dl>${scored.map(([k, label]) => html`<dt>${label}</dt><dd>${it.parts[k] == null ? unknown('no data') : `beats ${Math.round(it.parts[k])}%`}</dd>`)}</dl>` : ''}
     ${tier?.guest_note ? html`<h3 class="gap">Good to know</h3><p>${tier.guest_note}</p>` : ''}
     ${row.overridden.length ? html`<p class="hint">Different on this ship: ${row.overridden.join(', ').replace(/_/g, ' ')}.</p>` : ''}
     <details class="sources-fold"><summary>Sources (${urls.length}) · checked ${row.last_verified}</summary>
@@ -268,7 +292,7 @@ export function byShip(items) {
 const factsLine = (it) => [
   it.score == null ? null : `Match ${Math.round(it.score)}`,
   `${(it.ship.gt / 1000).toFixed(0)}k GT`,
-  `Built ${it.ship.year_built}`,
+  `Built ${it.ship.year_built}${it.ship.last_refit ? `, refit ${it.ship.last_refit}` : ''}`,
   it.row.sqft_min == null ? null : `${it.row.sqft_min}+ sq ft`,
 ].filter(Boolean).join(' · ');
 

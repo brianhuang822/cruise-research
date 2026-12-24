@@ -4,6 +4,7 @@ import { gap } from '../docs/js/axes.js';
 import { createEngine, MISS_COST, sortItems } from '../docs/js/engine.js';
 import { fresh, noQuizRanking, ranksByQuiz } from '../docs/js/state.js';
 import { byShip } from '../docs/js/views/common.js';
+import { relaxations } from '../docs/js/views/empty.js';
 import { personaFor } from '../docs/js/views/persona.js';
 import { answersFromParams, browseState, paramsFromAnswers, QUESTIONS, stateFromAnswers } from '../docs/js/views/questions.js';
 
@@ -137,6 +138,13 @@ if (!QUESTIONS.find((q) => q.id === 'style').show()) { delete shown.style; delet
 const link = new URLSearchParams(paramsFromAnswers(all));
 check('D86 a link brings back the same answers', JSON.stringify(answersFromParams(link)) === JSON.stringify(shown), link.toString());
 check('D86 a link ignores unknown answers', JSON.stringify(answersFromParams(new URLSearchParams('who=martians&cabin=balcony&zzz=1&regions=Moon,Alaska'))) === '{"regions":["Alaska"],"cabin":"balcony"}');
+
+// D89: when nothing matches, every suggested fix brings back exactly the ships it promises.
+const stuck = { ...fresh(), maxPrice: 200, types: ['top_suite'], regions: ['Alaska'] };
+const fixes = relaxations(engine, stuck);
+check('D89 an empty result', engine.compute(stuck).length === 0);
+check('D89 offers a way out', fixes.length > 0);
+for (const f of fixes) check('D89 a fix brings ships back', f.ships > 0 && f.ships === byShip(engine.compute({ ...stuck, ...f.patch })).length, f.label);
 
 if (failures.length) {
   console.error(`${failures.length} quiz check(s) failed:\n${[...new Set(failures)].slice(0, 20).join('\n')}`);

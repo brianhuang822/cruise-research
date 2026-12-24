@@ -45,6 +45,7 @@ function compassMap(leads, compass) {
   const top = leads.slice(0, 5).map((it, i) => [it, i + 1]).filter(([it]) => has(it));
   const rest = leads.slice(5).filter(has);
   const youOn = compass.budget != null && compass.action != null;
+  const missing = ['budget', 'action'].filter((k) => compass[k] == null).map((k) => `${AXIS[k].left} ↔ ${AXIS[k].right}`).join(' and ');
   // Only the best match is labelled on the map: ships of one class share a position, so more labels collide.
   // The legend, tooltip and table carry the rest.
   const dot = (it, cls, r, rank) => {
@@ -75,7 +76,7 @@ function compassMap(leads, compass) {
       <span><i class="key top"></i>Top 5 matches</span>
       ${youOn ? html`<span><i class="key you"></i>You</span>` : ''}
       <span><i class="key other"></i>Other ships</span>
-      ${youOn ? '' : html`<span class="hint">Set Budget and Action to see yourself on the map.</span>`}
+      ${youOn ? '' : html`<span class="hint">To see yourself here, set ${missing} under “Adjust your compass”.</span>`}
     </figcaption>
     <div class="viz-tip" hidden></div>
   </figure>`;

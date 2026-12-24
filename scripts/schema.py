@@ -15,7 +15,8 @@ Type codes
 
 REQUIRED = "required"  # marker: blank not allowed
 
-DRINKS = "enum:none|soft|alcohol"
+# meals = wine and beer with lunch and dinner only (D90)
+DRINKS = "enum:none|soft|meals|alcohol"
 LAUNDRY_PERK = "enum:none|pressing|limited|unlimited"
 INCLUDED_DINING = "enum:main_only|some_specialty|all"
 TIER_TYPE = "enum:interior|oceanview|balcony|junior_suite|perk_class|suite|top_suite"
