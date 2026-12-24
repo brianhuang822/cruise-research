@@ -139,6 +139,11 @@ const link = new URLSearchParams(paramsFromAnswers(all));
 check('D86 a link brings back the same answers', JSON.stringify(answersFromParams(link)) === JSON.stringify(shown), link.toString());
 check('D86 a link ignores unknown answers', JSON.stringify(answersFromParams(new URLSearchParams('who=martians&cabin=balcony&zzz=1&regions=Moon,Alaska'))) === '{"regions":["Alaska"],"cabin":"balcony"}');
 
+// D91: a refit takes a ship halfway to new, so an old ship with a new refit never ties with a new ship.
+for (const s of data.ships) {
+  check('D91 a refit counts halfway', s.newest_year === (s.year_built + (s.last_refit ?? s.year_built)) / 2, `${s.ship_id} ${s.newest_year}`);
+}
+
 // D89: when nothing matches, every suggested fix brings back exactly the ships it promises.
 const stuck = { ...fresh(), maxPrice: 200, types: ['top_suite'], regions: ['Alaska'] };
 const fixes = relaxations(engine, stuck);
