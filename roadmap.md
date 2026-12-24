@@ -110,6 +110,7 @@ A public static site that compares **ship × cabin tier** combinations by hard, 
 | D88 | Nightlife | "Lively and late" scored on line `nightlife` (lively 0 / mixed 25 / quiet 50), counted twice |
 | D89 | Details and dead ends | Short lists in plain words; one-tap fixes when nothing matches |
 | D90 | Drinks with meals | Own level `meals`; drinkers still pay for the package |
+| D91 | Refits | A major refit counts halfway to new |
 
 ---
 
@@ -283,7 +284,7 @@ Amenities are stored at **ShipClass** level with **Ship** overrides (refits chan
 |---|---|---|
 | `ship_id`, `line_id`, `name`, `class_id` | | Ship |
 | `official_url` | url | Ship ("Find sailings" link) |
-| `year_built`, `last_refit` | int | Ship |
+| `year_built`, `last_refit` | int | Ship. `last_refit` = last finished refit that added or rebuilt cabins or public rooms; blank = none found |
 | `gt` | int | Ship |
 | `pax_double` | int | Ship |
 | `cdc_score`, `cdc_date` | int, date | Ship (blank if no US-port inspection) |
@@ -400,7 +401,7 @@ Any numeric column, ascending/descending: all-in price, GT, space ratio, year bu
 
 ### 6.3 Weighted score
 
-- User sets weights 0–5 on: **all-in price** (lower better), **GT**, **newness** (max of year built / last refit), **space ratio**, **cabin sq ft**, **specialty restaurants**, **CDC score**.
+- User sets weights 0–5 on: **all-in price** (lower better), **GT**, **newness** (year built, moved halfway to the last major refit, D91), **space ratio**, **cabin sq ft**, **specialty restaurants**, **CDC score**.
 - Each metric is converted to a **percentile rank within the currently filtered rows** (0–100; price inverted), then `score = Σ(wᵢ·pᵢ) / Σwᵢ` over the metrics **known for that row**.
 - The row shows "based on k of n metrics" and a hover breakdown. No hidden weights. Defaults: price 3, everything else 1.
 

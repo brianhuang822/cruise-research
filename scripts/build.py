@@ -186,7 +186,8 @@ def resolve_ship(s, cls, cdc, src):
         rec[col] = s[col] if from_ship else cls.get(col)
         rec["amenity_level"][col] = "ship" if from_ship else "class"
     rec["space_ratio"] = round(s["gt"] / s["pax_double"], 1)
-    rec["newest_year"] = max(s["year_built"], s["last_refit"] or s["year_built"])
+    # A refit takes a ship halfway to new (D91): built 2002 and refitted 2026 counts as 2014, not 2026.
+    rec["newest_year"] = (s["year_built"] + (s["last_refit"] or s["year_built"])) / 2
     by_name = {r["ship_name"].lower(): r for r in (cdc or {}).get("records", [])}
     hit = by_name.get((s["cdc_name"] or s["name"]).lower())
     rec["cdc_score"] = hit["cdc_score"] if hit else None
